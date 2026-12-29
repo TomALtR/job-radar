@@ -1,0 +1,152 @@
+# ============================================================
+#  Job-matching profile, synced with cv/cv_qa_v4.html & cv/cv_presales.html
+#  Edit freely: the scanner reads this file on every run.
+#  Weights: higher = more important. Matching is case-insensitive.
+# ============================================================
+
+candidate:
+  name: Thong Hoang Trinh
+  headline: Quality Engineer (System, Network & Test Automation)
+  location: Ho Chi Minh City, Vietnam
+  years_experience: 2          # QA since Sep 2024
+  target_levels: [junior, mid] # 2+ yrs + real automation/CI work -> Junior-Mid
+  languages:
+    english: strong            # written + verbal (ex-English teacher)
+    vietnamese: native
+
+# ---------- Where to look ----------
+locations:
+  vietnam: ["Ho Chi Minh City", "Hồ Chí Minh", "HCM", "Saigon"]
+  accept_hybrid_in: ["Ho Chi Minh City"]
+  accept_remote: true          # worldwide / APAC remote roles
+
+# ---------- Search queries sent to job boards ----------
+search_terms:
+  en:
+    - QA Automation Engineer
+    - Test Automation Engineer
+    - Quality Engineer
+    - SDET
+    - QA Engineer
+    - Software Tester
+    - Automation Tester
+    - QC Engineer
+    - Game QA
+  vi:
+    - Kiểm thử phần mềm
+    - Tester
+    - QA QC
+
+# A job title must contain at least one of these to be considered
+title_must_match_any:
+  - qa
+  - qc
+  - quality
+  - test
+  - tester
+  - testing
+  - sdet
+  - kiểm thử
+  - automation engineer
+  - technical support
+  - support engineer
+  - implementation
+  - presales
+  - pre-sales
+  - solutions engineer
+  - customer success
+  - customer support
+  - product support
+  - application support
+  - it support
+  - support specialist
+  - help desk
+  - helpdesk
+  - customer service
+  - client success
+  - ai trainer
+  - ai evaluator
+  - data annotation
+  - quality analyst
+
+# ---------- Skill scoring (from CV) ----------
+skills:
+  core:          # strongest, proven on the job -> weight 3
+    weight: 3
+    items: [python, robot framework, jenkins, regression, test automation,
+            ci/cd, root cause, triage, tango, api testing, rest api, jira,
+            defect management]
+  strong:        # used professionally -> weight 2
+    weight: 2
+    items: [selenium, page object, gitlab, git, bitbucket, linux, ssh,
+            bash, confluence, test case design, functional testing,
+            integration testing, boundary value, agile, scrum, swagger, pytest,
+            power automate, ocr, maplestory worlds, cross-platform,
+            log analysis, troubleshooting, networking, firmware, llm, ai agent]
+  familiar:      # nice to have -> weight 1
+    weight: 1
+    items: [sql, excel, vba, wsl, vmware, vsphere, kvm, ovftool, saml sso,
+            pac proxy, dlp, tcp/ip, hld, snmp, exploratory, smoke, uat, sit,
+            mobile testing, android, ios, notion, chatgpt, claude, ai,
+            ai quality, iot, sdn, websockets]
+
+# Domain experience bonus (applied once per domain found)
+domains:
+  weight: 2
+  items:
+    telecom: [telecom, sdn, network, snmp, mpls, optical, 5g, ip/mpls, fault manager]
+    security: [security, cybersecurity, saas security, browser isolation, dlp, saml, ova, proxy]
+    gaming: [game, gaming, mobile game, maplestory]
+    korean_company: [korea, korean, nexon]   # worked with Korean teams at Nexon
+
+# Skills you don't have yet but are common in QA job posts.
+# These get flagged as "gaps to learn" instead of adding to the score.
+growth_skills: [playwright, cypress, appium, java, javascript, typescript,
+                k6, jmeter, docker, kubernetes, aws, github actions,
+                performance testing, security testing, istqb]
+
+# ---------- Filters ----------
+exclude_title_keywords:      # drop job if title contains any of these
+  - senior
+  - sr
+  - sr.
+  - lead
+  - principal
+  - staff
+  - expert
+  - manager
+  - head of
+  - director
+  - architect
+  - intern
+  - internship
+  - thực tập
+
+max_years_experience: 4      # Hard filter: drop any job requiring 5+ years of experience
+
+penalize_keywords:           # reduce score (soft filter)
+  "3+ years": -2
+  "4+ years": -4
+  "japanese": -3             # no Japanese on CV
+  "n2": -3
+  "n3": -2
+  "chinese": -2
+
+min_score_to_report: 3       # jobs below this score are hidden from report
+max_job_age_days: 18         # widened to 15-20 day window (remote + VN)
+
+# ---------- Ghost Job / Evergreen Detection ----------
+ghost_job_days_threshold: 21 # flag as ghost job if active/reposted >= 21 days
+ghost_job_penalty: -8        # deduct match points for old/stale ghost jobs
+ghost_repost_penalty: -8     # deduct match points if company keeps reposting the same role
+ghost_keywords:
+  - future roles
+  - talent pool
+  - talent pipeline
+  - always hiring
+  - continuous recruitment
+  - tuyển liên tục
+  - headhunter
+
+# Blacklist companies to automatically drop from scan
+blacklist_companies: []

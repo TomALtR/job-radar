@@ -1,0 +1,37 @@
+# Python & virtual environment
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local binaries & runtime logs
+cloudflared.exe
+logs/
+*.log
+
+# Private CVs & backups (NEVER commit personal PDFs)
+cv/
+
+# Local Docker compose service
+goodjobs/
+
+# Secrets & environment files
+.env
+*.env
+*.bak
+
+# Generated tabular & historical reports (static HTML in docs/ is tracked)
+reports/
+
+# Private local agent docs & ledgers (do not publish to public repo)
+HANDOFF_CLAUDE.md
+AGENTS.md
+CLAUDE.md
+harness_ledger.md
+
+# Empty root SQLite stub (real DB is data/jobs.db)
+/jobs.db
+
+# OS artifacts
+.DS_Store
+Thumbs.db

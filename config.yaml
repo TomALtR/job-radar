@@ -1,0 +1,73 @@
+# ============================================================
+#  Job Scanner: runtime configuration
+#  (Your skills/filters live in profile.yaml)
+# ============================================================
+
+schedule:
+  time: "08:00"
+
+sources:
+  # --- Vietnam ---
+  goodjobs:            # ITviec, TopCV, VietnamWorks, TopDev, CareerViet, JobsGo, Glints...
+    enabled: true
+    base_url: "http://localhost:8000"
+    compose_file: "goodjobs/docker-compose.yml"
+    services: [redis, backend]
+    location: "Ho Chi Minh City"
+    auto_start_docker: true
+    startup_timeout_s: 180
+    request_timeout_s: 240
+    keywords: ["QA Automation", "QA Engineer", "SDET"]
+
+  itviec_direct:       # Direct lightweight ITViec backup + full detail JD scrape
+    enabled: true
+    keywords: ["QA Automation", "Tester", "SDET", "Quality Engineer", "QC Engineer", "AI Quality"]
+
+  topdev_direct:       # Direct TopDev JSON API (zero Docker)
+    enabled: true
+    keywords: ["QA Automation", "Tester", "QC", "SDET", "Technical Support"]
+
+  vietnamworks_direct: # Direct VietnamWorks search API (zero Docker)
+    enabled: true
+    keywords: ["QA Automation", "QA Engineer", "Tester", "QC Engineer", "SDET", "Technical Support"]
+
+  jobspy:              # LinkedIn / Indeed VN / Glassdoor VN
+    enabled: true
+    sites: [linkedin, indeed, glassdoor]
+    location: "Ho Chi Minh City, Vietnam"
+    indeed_location: "Ho Chi Minh City"
+    country_indeed: "Vietnam"
+    results_per_term: 20
+    linkedin_remote: true     # extra LinkedIn search for remote QA & Support jobs
+    keywords: ["QA Automation", "QA Engineer", "SDET", "Technical Support Engineer", "Implementation Engineer"]
+
+  facebook:            # Facebook QA/Tester public groups & search index
+    enabled: true
+    keywords: ["QA Automation", "QA Engineer", "Tester", "QC", "SDET"]
+
+  # --- Remote ---
+  remoteok:       {enabled: true}
+  remotive:       {enabled: true}
+  jobicy:         {enabled: true, tags: ["qa automation", "qa engineer", "testing", "technical support"]}
+  himalayas:      {enabled: true, queries: ["qa", "qa automation", "qa engineer", "sdet", "game qa", "ai qa", "manual tester", "technical support", "customer support", "implementation engineer", "quality analyst"]}
+  weworkremotely: {enabled: true}
+  workingnomads:  {enabled: true}
+  arbeitnow:      {enabled: true}
+  company_ats:    {enabled: true}
+
+  # --- Freelance / Quick Money ---
+  freelancer:     {enabled: true, queries: ["qa testing", "test automation", "selenium", "software testing", "playwright", "python automation", "web scraping", "api testing", "manual testing"]}
+
+http:
+  timeout_s: 30
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
+
+output:
+  reports_dir: reports
+  keep_days: 60
+  top_picks: 15
+  open_report_on_click: true
+  upwork_search_url: "https://www.upwork.com/nx/search/jobs/?q=qa%20automation&sort=recency"
+
+storage:
+  db_path: data/jobs.db

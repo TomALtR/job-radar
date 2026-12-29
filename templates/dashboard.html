@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎯 QA Job Radar & CV Doctor · {{ today_str }}</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --green: #10b981;
+      --green-bg: #064e3b;
+      --yellow: #f59e0b;
+      --yellow-bg: #451a03;
+      --purple: #a855f7;
+      --purple-bg: #3b0764;
+      --blue-bg: #082f49;
+      --red: #ef4444;
+      --red-bg: #450a0a;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.5;
+      padding-bottom: 80px;
+    }
+
+    /* Header */
+    header {
+      background: #1e293b;
+      border-bottom: 1px solid var(--card-border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .header-content {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .title-area h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .title-area p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .btn-primary:hover { background: #7dd3fc; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--card-border);
+    }
+    .btn-outline:hover { background: #334155; }
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    /* Stats Bar */
+    .stats-container {
+      max-width: 1300px;
+      margin: 16px auto 0;
+      padding: 0 24px;
+    }
+    .stats-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .stat-pill {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .stat-pill:hover, .stat-pill.active {
+      border-color: var(--accent);
+      background: #0f172a;
+    }
+    .stat-num { font-weight: 700; color: var(--accent); }
+    .stat-new { color: var(--green); font-weight: 700; }
+    .stat-shortlisted { color: #facc15; font-weight: 700; }
+    .stat-applied { color: #38bdf8; font-weight: 700; }
+    .stat-interview { color: #c084fc; font-weight: 700; }
+    .stat-offer { color: #4ade80; font-weight: 700; }
+    .stat-skipped { color: var(--text-muted); font-weight: 700; }
+
+    /* Alert Banner for Follow-ups */
+    .alert-banner {
+      max-width: 1300px;
+      margin: 14px auto 0;
+      padding: 0 24px;
+    }
+    .alert-box {
+      background: linear-gradient(135deg, #451a03, #292524);
+      border: 1px solid #d97706;
+      border-radius: 10px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .alert-box strong { color: #fde68a; }
+
+    /* Upwork Quick Link Banner */
+    .upwork-banner {
+      max-width: 1300px;
+      margin: 14px auto 0;
+      padding: 0 24px;
+    }
+    .upwork-box {
+      background: linear-gradient(135deg, #14532d, #064e3b);
+      border: 1px solid #22c55e;
+      border-radius: 10px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .upwork-box h4 { font-size: 14px; color: #fff; }
+    .upwork-box p { font-size: 12px; color: #bbf7d0; margin-top: 2px; }
+    .quick-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      width: 100%;
+    }
+    .quick-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #ecfdf5;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .quick-pill:hover {
+      background: #0f172a;
+      border-color: #fde047;
+      color: #fde047;
+      transform: translateY(-1px);
+    }
+    .quick-pill small {
+      color: #86efac;
+      font-weight: 500;
+      font-size: 11px;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      max-width: 1300px;
+      margin: 18px auto 0;
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover, .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .filter-inputs {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      width: 260px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .select-input {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Grid & Cards */
+    main {
+      max-width: 1300px;
+      margin: 20px auto;
+      padding: 0 24px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 18px;
+    }
+    .job-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      position: relative;
+    }
+    .job-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .title-box h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+    .title-box .company {
+      font-size: 14px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .badge-score {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .score-high { background: var(--green-bg); color: #34d399; border: 1px solid #059669; }
+    .score-mid { background: var(--yellow-bg); color: #fbbf24; border: 1px solid #d97706; }
+    .score-low { background: #371b23; color: #f87171; border: 1px solid #dc2626; }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .meta-tag {
+      background: #0f172a;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+    }
+    .badge-new {
+      background: var(--green-bg);
+      color: #34d399;
+      font-weight: 700;
+      border-color: #059669;
+    }
+    .salary-tag {
+      color: #38bdf8;
+      font-weight: 600;
+      border-color: #0369a1;
+      background: #082f49;
+    }
+    .flag-tag {
+      background: #371b23;
+      color: #fca5a5;
+      border-color: #991b1b;
+    }
+
+    /* Skills */
+    .skills-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .skill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .chip-have { background: #064e3b; color: #a7f3d0; border: 1px solid #047857; }
+    .chip-gap { background: #451a03; color: #fde68a; border: 1px solid #b45309; }
+    .chip-domain { background: #312e81; color: #c7d2fe; border: 1px solid #4338ca; }
+
+    /* Review Triage Bar */
+    .triage-bar {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .status-select {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .applied-badge {
+      font-size: 11px;
+      color: #38bdf8;
+      background: #082f49;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .followup-alert {
+      font-size: 11px;
+      color: #fde68a;
+      background: #451a03;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #b45309;
+    }
+
+    /* Notes section */
+    .notes-box {
+      font-size: 12px;
+    }
+    .notes-input {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      outline: none;
+      resize: vertical;
+      min-height: 28px;
+    }
+    .notes-input:focus { border-color: var(--accent); }
+
+    /* Footer buttons */
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid #334155;
+      font-size: 12px;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+    .sources-list {
+      display: flex;
+      gap: 4px;
+      text-transform: capitalize;
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .doctor-btn {
+      background: #1e1b4b;
+      color: #c7d2fe;
+      border: 1px solid #4338ca;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .doctor-btn:hover {
+      background: #312e81;
+      color: #fff;
+    }
+    .apply-btn {
+      background: var(--accent);
+      color: #0f172a;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+    .apply-btn:hover { background: #7dd3fc; }
+
+    /* Modal / Drawer for CV Doctor */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-card {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 860px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+    }
+    .modal-header h3 {
+      font-size: 18px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .modal-close:hover { color: #fff; }
+
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .doctor-section {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .doctor-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .doctor-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .copy-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .summary-text {
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.6;
+      background: #1e293b;
+      padding: 12px;
+      border-radius: 6px;
+      border-left: 3px solid var(--accent);
+    }
+    .bullet-item {
+      margin-bottom: 10px;
+      padding: 10px;
+      background: #1e293b;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bullet-meta {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .ats-tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ats-tag {
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .ats-matched { background: #064e3b; color: #a7f3d0; border: 1px solid #059669; }
+    .ats-missing { background: #451a03; color: #fde68a; border: 1px solid #d97706; }
+
+    .gap-guide {
+      margin-bottom: 8px;
+      padding: 10px;
+      background: #1e293b;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .gap-guide strong { color: #fde68a; }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .check-pass { color: var(--green); }
+    .check-warn { color: var(--yellow); }
+    .check-danger { color: var(--red); }
+
+    .outreach-box {
+      font-family: monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      background: #1e293b;
+      padding: 12px;
+      border-radius: 6px;
+      color: #cbd5e1;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    /* Modal Tabs */
+    .modal-tabs {
+      display: flex;
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
+      padding: 0 20px;
+      gap: 12px;
+      overflow-x: auto;
+    }
+    .modal-tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 12px 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .modal-tab-btn:hover { color: #fff; }
+    .modal-tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Risk Shield Banner */
+    .risk-banner {
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .risk-banner.danger {
+      background: linear-gradient(135deg, #450a0a, #1f0909);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+    }
+    .risk-banner.warning {
+      background: linear-gradient(135deg, #451a03, #291505);
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+    }
+    .risk-banner.safe {
+      background: linear-gradient(135deg, #064e3b, #042f2e);
+      border: 1px solid #10b981;
+      color: #a7f3d0;
+    }
+    .risk-banner.caution {
+      background: linear-gradient(135deg, #332701, #1e1b0d);
+      border: 1px solid #eab308;
+      color: #fef08a;
+    }
+    .risk-banner.neutral {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid #64748b;
+      color: #cbd5e1;
+    }
+
+    /* Company Specs Grid */
+    .company-specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .spec-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .spec-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .spec-val {
+      font-size: 13px;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Diligence Links */
+    .diligence-links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .diligence-link-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.15s;
+    }
+    .diligence-link-btn:hover {
+      background: #334155;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .diligence-link-btn span { font-size: 20px; }
+    .diligence-link-btn strong { font-size: 13px; color: #fff; display: block; }
+    .diligence-link-btn p { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Company Notes Textarea */
+    .company-notes-textarea {
+      width: 100%;
+      height: 90px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      color: #fff;
+      padding: 12px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      box-sizing: border-box;
+      outline: none;
+    }
+    .company-notes-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .flag-danger {
+      background: #450a0a !important;
+      color: #fca5a5 !important;
+      border: 1px solid #ef4444 !important;
+      font-weight: 700;
+    }
+    .flag-warn {
+      background: #451a03 !important;
+      color: #fde68a !important;
+      border: 1px solid #f59e0b !important;
+    }
+    .flag-caution {
+      background: #422006 !important;
+      color: #fef08a !important;
+      border: 1px solid #eab308 !important;
+    }
+    .flag-clean {
+      background: #064e3b !important;
+      color: #a7f3d0 !important;
+      border: 1px solid #10b981 !important;
+    }
+    .card-danger {
+      border-color: #ef4444 !important;
+      background: linear-gradient(180deg, rgba(69, 10, 10, 0.4), #1e293b) !important;
+    }
+    .card-expired {
+      opacity: 0.65;
+      border-color: #64748b !important;
+      background: #0b1120 !important;
+    }
+    .card-expired:hover {
+      opacity: 0.95;
+      border-color: #94a3b8 !important;
+    }
+    .badge-expired {
+      background: #450a0a !important;
+      color: #fca5a5 !important;
+      border: 1px solid #ef4444 !important;
+      font-weight: 700;
+    }
+    .stat-expired { color: #f87171; font-weight: 700; }
+
+    /* Toast Notification for UI copy */
+    #copyToast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #10b981;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      display: none;
+      z-index: 300;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-content">
+      <div class="title-area">
+        <h1>🎯 QA Job Radar & CV Doctor</h1>
+        <p>Candidate: <strong>Trinh Hoang Thong</strong> · Quality Engineer · Mobile, Cross-Platform, API (Swagger) &amp; AI Workflow</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline" id="btnUploadCv" onclick="openCvUploadModal()" title="Upload PDF/TXT hoặc dán nội dung CV để chấm lại điểm Match & CV Doctor" style="border-color:#10b981;color:#6ee7b7;">
+          📄 <span id="cvBtnText">Nhồi CV</span>
+        </button>
+        <button class="btn btn-outline" id="btnCopyTunnel" onclick="copyTunnelUrl()" title="Copy link Cloudflare Tunnel để mở trên điện thoại" style="border-color:#0284c7;color:#7dd3fc;">
+          🌐 <span id="tunnelBtnText">{% if tunnel_url %}Copy Public Link{% else %}Public Link{% endif %}</span>
+        </button>
+        <button class="btn btn-primary" id="btnScanNow" onclick="triggerScan()">
+          <span id="scanIcon">🔄</span> <span id="scanText">Scan Now</span>
+        </button>
+        <button class="btn btn-outline" id="btnCheckExpired" onclick="checkExpiredLinks()" title="Kiểm tra link chết & đưa tin đã đóng vào Expired">
+          <span id="expIcon">🧹</span> <span id="expText">Lọc Hết Hạn</span>
+        </button>
+        <button class="btn btn-outline" id="btnPurgeExpired" onclick="purgeExpiredJobs()" title="Xóa sạch nội dung tin hết hạn khỏi DB, chỉ giữ hash chống cào lại">
+          <span id="purgeIcon">🗑️</span> <span id="purgeText">Dọn Rác Hết Hạn</span>
+        </button>
+        <a href="/reports/jobs_{{ today_str }}.xlsx" id="excelLink" target="_blank" class="btn btn-outline">
+          📊 Excel
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Statistics Bar -->
+  <div class="stats-container">
+    <div class="stats-bar">
+      <div class="stat-pill" onclick="setFilterStatus('all')">💼 Total: <span class="stat-num" id="statTotal">{{ stats.total }}</span></div>
+      <div class="stat-pill" onclick="setFilterStatus('quick_money')" style="border-color:#ca8a04;background:rgba(113,63,18,0.35);">⚡ Quick Money: <span style="color:#fde047;" id="statQuickMoney">0</span></div>
+      <div class="stat-pill" onclick="setFilterStatus('new')">✨ New: <span class="stat-new" id="statNew">{{ stats.new }}</span></div>
+      <div class="stat-pill" onclick="setFilterStatus('shortlisted')">⭐ Shortlisted: <span class="stat-shortlisted" id="statShortlisted">{{ stats.shortlisted }}</span></div>
+      <div class="stat-pill" onclick="setFilterStatus('applied')">📬 Applied: <span class="stat-applied" id="statApplied">{{ stats.applied }}</span></div>
+      <div class="stat-pill" onclick="setFilterStatus('interview')">💼 Interviewing: <span class="stat-interview" id="statInterview">{{ stats.interview }}</span></div>
+      <div class="stat-pill" onclick="setFilterStatus('offer')">🎉 Offer: <span class="stat-offer" id="statOffer">{{ stats.offer }}</span></div>
+      <div class="stat-pill" onclick="setFilterStatus('expired')">⏰ Expired: <span class="stat-expired" id="statExpired">{{ stats.expired|default(0) }}</span></div>
+      <div class="stat-pill" onclick="setFilterStatus('ghosted')">👻 Ghosted: <span class="stat-skipped" id="statGhosted">{{ stats.ghosted|default(0) }}</span></div>
+      <div class="stat-pill" onclick="setFilterStatus('skipped')">🚫 Skipped: <span class="stat-skipped" id="statSkipped">{{ stats.skipped }}</span></div>
+    </div>
+  </div>
+
+  <!-- Follow-up Alert Banner (if needed) -->
+  <div class="alert-banner" id="followupBanner" style="display: {% if stats.needs_follow_up > 0 %}block{% else %}none{% endif %};">
+    <div class="alert-box">
+      <div>
+        <strong>⏰ Follow-up Reminder:</strong> You have <span id="followupCount">{{ stats.needs_follow_up }}</span> application(s) marked as Applied over 7 days ago.
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="setFilterStatus('applied')" style="border-color: #d97706; color: #fde68a;">
+        Review Applied Jobs →
+      </button>
+    </div>
+  </div>
+
+  <!-- Quick Money & Freelance Launchpad -->
+  <div class="upwork-banner">
+    <div class="upwork-box">
+      <div style="flex:1;min-width:260px;">
+        <h4>⚡ Quick Money Launchpad — Kênh Cày Tiền Nhanh (Apply & Làm Liền)</h4>
+        <p>Tổng hợp các sàn Crowd QA (trả theo bug/giờ), AI Trainer song ngữ &amp; Python ($15–$40+/hr), và Freelance short gigs:</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="setFilterStatus('quick_money')" style="background:#eab308;color:#0f172a;font-weight:800;">
+          ⚡ Xem Job Quick Money ↓
+        </button>
+        <a href="https://www.upwork.com/nx/search/jobs/?q=(qa%20automation%20OR%20playwright%20OR%20selenium%20OR%20python%20script)&sort=recency" target="_blank" class="btn btn-primary" style="background: #22c55e; color: #fff;">
+          Open Upwork QA/Python ↗
+        </a>
+      </div>
+      <div class="quick-links-row">
+        <a class="quick-pill" href="https://www.utest.com/signup" target="_blank">🐞 uTest <small>(Crowd QA · trả theo bug)</small> ↗</a>
+        <a class="quick-pill" href="https://test.io/become-a-tester/" target="_blank">🧪 Test IO <small>(EPAM · cycle web/app)</small> ↗</a>
+        <a class="quick-pill" href="https://platform.testlio.com/" target="_blank">⏱️ Testlio <small>(Freelance QA theo giờ)</small> ↗</a>
+        <a class="quick-pill" href="https://www.usertesting.com/get-paid-to-test" target="_blank">🎙️ UserTesting <small>($10/15p · nói EN)</small> ↗</a>
+        <a class="quick-pill" href="https://app.outlier.ai/login" target="_blank">🤖 Outlier AI <small>(Python/EN-VN · $15–$40/hr)</small> ↗</a>
+        <a class="quick-pill" href="https://app.alignerr.com/" target="_blank">🧠 Alignerr <small>(AI Eval / Coding)</small> ↗</a>
+        <a class="quick-pill" href="https://www.dataannotation.tech/" target="_blank">📊 DataAnnotation <small>(Bilingual/Code · $20+/hr)</small> ↗</a>
+        <a class="quick-pill" href="https://remote.co/remote-jobs/qa/" target="_blank">🌍 Remote.co QA <small>(Curated Remote)</small> ↗</a>
+        <a class="quick-pill" href="https://www.indeed.com/jobs?q=qa+automation+OR+technical+support&l=Remote" target="_blank">🔎 Indeed Remote QA <small>(Direct Search)</small> ↗</a>
+        <a class="quick-pill" href="https://jobgether.com/remote-jobs/vietnam" target="_blank">🎯 Jobgether VN <small>(AI Match Check)</small> ↗</a>
+        <a class="quick-pill" href="https://bossjob.com/en-us/jobs-hiring/qa-jobs" target="_blank">💬 Bossjob Asia <small>(Chat HR trực tiếp)</small> ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls Bar -->
+  <div class="controls-bar">
+    <div class="tabs" id="statusTabs">
+      <button class="tab-btn active" data-status="all" onclick="setFilterStatus('all')">All (Đang tuyển)</button>
+      <button class="tab-btn" data-status="quick_money" onclick="setFilterStatus('quick_money')" style="border-color:#ca8a04;color:#fde047;">⚡ Quick Money (Cày thêm)</button>
+      <button class="tab-btn" data-status="new" onclick="setFilterStatus('new')">✨ New</button>
+      <button class="tab-btn" data-status="shortlisted" onclick="setFilterStatus('shortlisted')">⭐ Shortlisted</button>
+      <button class="tab-btn" data-status="applied" onclick="setFilterStatus('applied')">📬 Applied</button>
+      <button class="tab-btn" data-status="interview" onclick="setFilterStatus('interview')">💼 Interviewing</button>
+      <button class="tab-btn" data-status="expired" onclick="setFilterStatus('expired')">⏰ Expired (Đã đóng)</button>
+      <button class="tab-btn" data-status="ghosted" onclick="setFilterStatus('ghosted')">👻 Ghosted (Im lặng)</button>
+      <button class="tab-btn" data-status="skipped" onclick="setFilterStatus('skipped')">🚫 Skipped</button>
+    </div>
+
+    <div class="filter-inputs">
+      <select class="select-input" id="bucketSelect" onchange="renderJobs()">
+        <option value="all">🌐 Tất cả việc làm (Ưu tiên Cty Nước Ngoài)</option>
+        <option value="quick_money">⚡ Chỉ Job Kiếm Thêm (Quick Money / Freelance / Part-time)</option>
+        <option value="foreign_only">🌍 Chỉ Cty Nước Ngoài (Foreign / MNC)</option>
+        <option value="remote_all">🏠 Ưu tiên 100% Remote (Làm tại nhà)</option>
+        <option value="vn">📍 Đi làm tại TP.HCM (Onsite / Hybrid)</option>
+        <option value="remote">🌍 Global Remote (Toàn cầu)</option>
+        <option value="freelance">💼 Dự án Freelance (Upwork/Freelancer)</option>
+      </select>
+      <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search title, company, skills..." oninput="renderJobs()">
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <main>
+    <div class="grid" id="jobsGrid">
+      <!-- Populated via JavaScript -->
+    </div>
+  </main>
+
+  <!-- CV Doctor & Company Intel Modal / Drawer -->
+  <div class="modal-overlay" id="doctorModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalJobTitle">🏢 Hồ Sơ & Thẩm Định Doanh Nghiệp</h3>
+          <p id="modalJobMeta" style="font-size: 13px; color: var(--text-muted); margin-top: 2px;">Target Company · Match Score</p>
+        </div>
+        <button class="modal-close" onclick="closeDoctorModal()">&times;</button>
+      </div>
+
+      <!-- Modal Navigation Tabs -->
+      <div class="modal-tabs">
+        <button class="modal-tab-btn active" id="modalTabBtnCompany" onclick="switchModalTab('company')">
+          🏢 Hồ Sơ & Thẩm Định Công Ty (Anti-Gambling)
+        </button>
+        <button class="modal-tab-btn" id="modalTabBtnDoctor" onclick="switchModalTab('cv')">
+          🩺 CV Alignment & Kế Hoạch Ứng Tuyển
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- TAB 1: COMPANY INTEL & ANTI-GAMBLING SHIELD -->
+        <div id="modalCompanyTab" style="display: flex; flex-direction: column; gap: 16px;">
+          <!-- 1. Risk Shield Banner -->
+          <div class="risk-banner safe" id="modalRiskBanner">
+            <div id="modalRiskTitle" style="font-weight: 700; font-size: 14px;">✅ DOANH NGHIỆP MINH BẠCH: Pháp nhân & thương hiệu rõ ràng</div>
+            <div id="modalRiskTags" style="font-size: 12px; margin-top: 4px;"></div>
+          </div>
+
+          <!-- 2. Company Profile Specs -->
+          <div class="doctor-section">
+            <div class="doctor-section-header">
+              <span class="doctor-section-title">🏢 Thông Tin Pháp Nhân & Lĩnh Vực Hoạt Động</span>
+            </div>
+            <div class="company-specs-grid">
+              <div class="spec-card">
+                <div class="spec-label">🌍 Xuất Xứ & Trụ Sở</div>
+                <div class="spec-val" id="modalSpecOrigin">---</div>
+              </div>
+              <div class="spec-card">
+                <div class="spec-label">🏢 Mô Hình Doanh Nghiệp</div>
+                <div class="spec-val" id="modalSpecType">---</div>
+              </div>
+              <div class="spec-card">
+                <div class="spec-label">🏷️ Lĩnh Vực Hoạt Động</div>
+                <div class="spec-val" id="modalSpecIndustry">---</div>
+              </div>
+              <div class="spec-card">
+                <div class="spec-label">👥 Đội Ngũ Sáng Lập / Pháp Nhân</div>
+                <div class="spec-val" id="modalSpecOwner" style="font-size: 12px; color: #cbd5e1; font-weight: 400;">---</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Due Diligence 1-Click Toolbar -->
+          <div class="doctor-section">
+            <div class="doctor-section-header">
+              <span class="doctor-section-title">🔍 Bộ Công Cụ Thẩm Tra & Đánh Giá Doanh Nghiệp (1-Click)</span>
+            </div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+              Tra cứu hồ sơ doanh nghiệp, đánh giá nhân sự, lương thưởng & kiểm tra phốt qua các nền tảng uy tín trước khi apply:
+            </div>
+            <div class="diligence-links-grid">
+              <a href="#" target="_blank" id="linkGlassdoor" class="diligence-link-btn">
+                <span>🌐</span>
+                <div>
+                  <strong>Glassdoor Reviews & Lương</strong>
+                  <p>Đánh giá môi trường, phỏng vấn & lương thưởng quốc tế (glassdoor.com)</p>
+                </div>
+              </a>
+              <a href="#" target="_blank" id="linkVietnamWorks" class="diligence-link-btn">
+                <span>🇻🇳</span>
+                <div>
+                  <strong>VietnamWorks Tuyển Dụng & DN</strong>
+                  <p>Hồ sơ nhà tuyển dụng & việc làm liên quan tại VN (vietnamworks.com)</p>
+                </div>
+              </a>
+              <a href="#" target="_blank" id="linkIndeed" class="diligence-link-btn">
+                <span>💼</span>
+                <div>
+                  <strong>Indeed Company Reviews</strong>
+                  <p>Điểm xếp hạng nhân viên, văn hóa & phúc lợi (vn.indeed.com)</p>
+                </div>
+              </a>
+              <a href="#" target="_blank" id="linkLinkedIn" class="diligence-link-btn">
+                <span>👥</span>
+                <div>
+                  <strong>Hồ Sơ Doanh Nghiệp LinkedIn</strong>
+                  <p>Quy mô thực tế, sếp và danh sách đồng nghiệp QA/Dev (linkedin.com)</p>
+                </div>
+              </a>
+              <a href="#" target="_blank" id="linkMasothue" class="diligence-link-btn">
+                <span>📋</span>
+                <div>
+                  <strong>Tra Cứu Mã Số Thuế VN</strong>
+                  <p>Pháp nhân, vốn điều lệ, ngày cấp phép & đại diện PL (masothue.com)</p>
+                </div>
+              </a>
+              <a href="#" target="_blank" id="linkGoogleReviews" class="diligence-link-btn">
+                <span>💬</span>
+                <div>
+                  <strong>Google Review & Drama (Voz/FB)</strong>
+                  <p>Tìm kiếm thảo luận review công ty trên Voz, Facebook & diễn đàn</p>
+                </div>
+              </a>
+              <a href="#" target="_blank" id="linkGoogleFraud" class="diligence-link-btn" style="border-color: #f59e0b;">
+                <span>🕵️</span>
+                <div>
+                  <strong style="color: #fde68a;">Google Quét Phốt / Lừa Đảo</strong>
+                  <p>Quét từ khóa nhạy cảm: "phốt" OR "lừa đảo" OR "cờ bạc"</p>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- 4. User Company Notes -->
+          <div class="doctor-section">
+            <div class="doctor-section-header">
+              <span class="doctor-section-title">📝 Sổ Ghi Chú Riêng Về Doanh Nghiệp (Lưu trữ cá nhân)</span>
+              <button class="btn btn-primary btn-sm" onclick="saveCompanyNotes()">💾 Lưu Ghi Chú</button>
+            </div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+              Ghi lại những gì bạn tìm hiểu được (Chủ là ai, địa chỉ văn phòng, tên HR, kinh nghiệm phỏng vấn). Ghi chú này sẽ tự động đồng bộ cho toàn bộ vị trí thuộc công ty này.
+            </div>
+            <textarea id="modalCompanyNotes" class="company-notes-textarea" placeholder="Nhập ghi chú tại đây... Ví dụ: Công ty Product tài chính, văn phòng Q.3, HR tên Vy, không OT..."></textarea>
+          </div>
+        </div>
+
+        <!-- TAB 2: CV DOCTOR -->
+        <div id="modalDoctorTab" style="display: none; flex-direction: column; gap: 20px;">
+          <!-- 1. Tailored Summary -->
+          <div class="doctor-section">
+            <div class="doctor-section-header">
+              <span class="doctor-section-title">🎯 Tailored Professional Summary (Lead with this in your CV)</span>
+              <button class="copy-btn" onclick="copyText('modalSummaryText')">📋 Copy Summary</button>
+            </div>
+            <div class="summary-text" id="modalSummaryText"></div>
+          </div>
+
+          <!-- 2. Recommended Top Bullets -->
+          <div class="doctor-section">
+            <div class="doctor-section-header">
+              <span class="doctor-section-title">🏆 Top Experience Bullets to Lead With (From your CV)</span>
+              <button class="copy-btn" onclick="copyBullets()">📋 Copy Bullets</button>
+            </div>
+            <div id="modalBulletsContainer"></div>
+          </div>
+
+          <!-- 3. ATS Keywords -->
+          <div class="doctor-section">
+            <div class="doctor-section-header">
+              <span class="doctor-section-title">🔑 High-Impact ATS Keywords</span>
+            </div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Ensure these keywords are explicitly present in your resume:</div>
+            <div class="ats-tags-container" id="modalAtsContainer"></div>
+          </div>
+
+          <!-- 4. Gap Mitigations -->
+          <div class="doctor-section" id="modalGapsSection">
+            <div class="doctor-section-header">
+              <span class="doctor-section-title">🛡️ Skill Gap Bridge & Interview Talking Points</span>
+            </div>
+            <div id="modalGapsContainer"></div>
+          </div>
+
+          <!-- 5. Pre-Apply Checklist -->
+          <div class="doctor-section">
+            <div class="doctor-section-header">
+              <span class="doctor-section-title">📋 Pre-Apply Checklist</span>
+            </div>
+            <div id="modalChecklistContainer"></div>
+          </div>
+
+          <!-- 6. Recruiter Outreach Note -->
+          <div class="doctor-section">
+            <div class="doctor-section-header">
+              <span class="doctor-section-title">✉️ 1-Click Recruiter / InMail Intro Note</span>
+              <button class="copy-btn" onclick="copyText('modalOutreachText')">📋 Copy Message</button>
+            </div>
+            <div class="outreach-box" id="modalOutreachText"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom CV Upload & Live Re-Score Modal -->
+  <div class="modal-overlay" id="cvUploadModal">
+    <div class="modal-box" style="max-width:740px;">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size:17px;color:#fff;">📄 Nhồi CV thủ công &amp; Chấm lại Match %</h2>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Xử lý 100% trong trình duyệt (riêng tư, lưu trên localStorage, không gửi file lên server nào).</p>
+        </div>
+        <button class="modal-close" onclick="closeCvUploadModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <label class="btn btn-outline" style="cursor:pointer;border-color:#10b981;color:#6ee7b7;">
+            📂 Chọn file CV (.pdf, .txt, .md, .html)
+            <input type="file" id="customCvFile" accept=".pdf,.txt,.md,.html" style="display:none;" onchange="handleCvFileUpload(event)">
+          </label>
+          <span id="cvFileStatus" style="font-size:12px;color:var(--text-muted);">Chưa chọn file — bạn có thể upload hoặc dán text thẳng bên dưới.</span>
+        </div>
+
+        <div>
+          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">Tên nhãn CV (để phân biệt khi đổi giữa nhiều bản):</label>
+          <input type="text" id="customCvLabel" placeholder="VD: QA Engineer / Technical Support" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:13px;">
+        </div>
+
+        <div>
+          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">Nội dung CV (tự động trích từ PDF hoặc dán tay):</label>
+          <textarea id="customCvText" rows="8" placeholder="Dán toàn bộ nội dung CV của bạn vào đây..." oninput="previewCustomCvSkills()" style="width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:12.5px;line-height:1.45;resize:vertical;"></textarea>
+        </div>
+
+        <div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px 12px;">
+          <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">
+            Kỹ năng nhận diện được (<strong id="cvSkillCount" style="color:#6ee7b7;">0</strong>):
+          </div>
+          <div id="cvSkillsPreview" class="ats-tags-container" style="min-height:22px;">
+            <span style="font-size:12px;color:#64748b;">Chưa có dữ liệu.</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="resetCustomCv()">🔄 Về Profile mặc định</button>
+          <button class="btn btn-primary" onclick="applyCustomCv()" style="background:#10b981;color:#052e16;font-weight:700;">⚡ Phân tích &amp; Chấm lại toàn bộ Job</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast for Copy notification -->
+  <div id="copyToast">✓ Copied to clipboard!</div>
+
+  <script>
+    const IS_STATIC = {{ is_static|default(false)|tojson }};
+    let allJobs = {{ jobs_json|safe }};
+    const originalJobsSnapshot = {};
+    allJobs.forEach(j => {
+      originalJobsSnapshot[j.id] = {
+        match_pct: j.match_pct,
+        matched_skills: Array.isArray(j.matched_skills) ? [...j.matched_skills] : [],
+        gaps: Array.isArray(j.gaps) ? [...j.gaps] : [],
+      };
+    });
+    let activeCustomCv = null;
+    let currentStatusFilter = 'all';
+    let activeDoctorJob = null;
+
+    const CUSTOM_CV_STORAGE_KEY = 'qa_job_radar_custom_cv';
+    const CV_SKILL_LEXICON = [
+      'python', 'robot framework', 'selenium', 'playwright', 'cypress', 'appium',
+      'java', 'javascript', 'typescript', 'pytest', 'postman', 'swagger',
+      'rest api', 'api testing', 'sql', 'mongodb', 'postgresql', 'mysql',
+      'jira', 'jql', 'confluence', 'zephyr', 'git', 'gitlab', 'github actions',
+      'jenkins', 'ci/cd', 'docker', 'kubernetes', 'aws', 'azure', 'gcp',
+      'linux', 'bash', 'ssh', 'networking', 'tcp/ip', 'wireshark', 'snmp',
+      'vmware', 'vsphere', 'kvm', 'saml sso', 'dlp', 'security testing',
+      'performance testing', 'jmeter', 'k6', 'manual testing', 'regression',
+      'functional testing', 'integration testing', 'test automation',
+      'test case design', 'root cause', 'triage', 'agile', 'scrum',
+      'android', 'ios', 'mobile testing', 'cross-platform', 'power automate',
+      'ocr', 'ai', 'llm', 'claude', 'chatgpt', 'mcp', 'devin', 'istqb',
+      'english', 'japanese', 'chinese', 'technical support', 'customer support',
+      'troubleshooting', 'log analysis', 'salesforce', 'servicenow', 'sap'
+    ];
+
+    function initStaticModeUI() {
+      if (!IS_STATIC) return;
+      ['btnCheckExpired', 'btnPurgeExpired', 'excelLink'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      const copyTxt = document.getElementById('tunnelBtnText');
+      if (copyTxt) copyTxt.innerText = 'Copy Link Web';
+      const copyBtn = document.getElementById('btnCopyTunnel');
+      if (copyBtn) copyBtn.title = 'Copy đường dẫn web 24/7';
+    }
+
+    function escapeRegExp(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function extractSkillsFromText(text) {
+      const lower = (text || '').toLowerCase();
+      const found = [];
+      CV_SKILL_LEXICON.forEach(skill => {
+        const pattern = new RegExp('(?:^|[^a-z0-9+#])' + escapeRegExp(skill) + '(?=$|[^a-z0-9+#])', 'i');
+        if (pattern.test(lower)) found.push(skill);
+      });
+      return found;
+    }
+
+    function extractBulletsFromText(text) {
+      return (text || '')
+        .split(/\r?\n/)
+        .map(line => line.replace(/^[\s•\-*·▪◦]+/, '').trim())
+        .filter(line => line.length >= 35 && line.length <= 360);
+    }
+
+    function loadScriptOnce(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) {
+          resolve();
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('Không tải được thư viện đọc PDF.'));
+        document.head.appendChild(s);
+      });
+    }
+
+    function openCvUploadModal() {
+      if (activeCustomCv) {
+        document.getElementById('customCvLabel').value = activeCustomCv.label || '';
+        document.getElementById('customCvText').value = activeCustomCv.text || '';
+      }
+      previewCustomCvSkills();
+      document.getElementById('cvUploadModal').classList.add('active');
+    }
+
+    function closeCvUploadModal() {
+      document.getElementById('cvUploadModal').classList.remove('active');
+    }
+
+    async function handleCvFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('cvFileStatus');
+      const labelEl = document.getElementById('customCvLabel');
+      const textEl = document.getElementById('customCvText');
+      if (!labelEl.value.trim()) {
+        labelEl.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 32);
+      }
+
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      try {
+        if (ext === 'pdf') {
+          statusEl.innerText = '⏳ Đang trích chữ từ PDF...';
+          await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            const buf = await file.arrayBuffer();
+            const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+            const pages = [];
+            for (let i = 1; i <= pdf.numPages; i++) {
+              const page = await pdf.getPage(i);
+              const content = await page.getTextContent();
+              let pageText = '';
+              let lastY = null;
+              for (const item of content.items) {
+                const y = item.transform ? Math.round(item.transform[5]) : null;
+                if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) pageText += '\n';
+                pageText += (item.str || '') + ' ';
+                if (y !== null) lastY = y;
+              }
+              pages.push(pageText);
+            }
+            textEl.value = pages.join('\n\n').trim();
+            statusEl.innerText = `✓ Đã trích ${pdf.numPages} trang từ ${file.name}`;
+          }
+        } else {
+          let raw = await file.text();
+          if (ext === 'html' || ext === 'htm') {
+            const doc = new DOMParser().parseFromString(raw, 'text/html');
+            doc.querySelectorAll('script,style').forEach(el => el.remove());
+            raw = (doc.body ? doc.body.innerText : raw);
+          }
+          textEl.value = raw.trim();
+          statusEl.innerText = `✓ Đã nạp ${file.name}`;
+        }
+        previewCustomCvSkills();
+      } catch (err) {
+        statusEl.innerText = `⚠ Không đọc được ${file.name} (${err.message}). Hãy copy-paste text CV trực tiếp.`;
+      }
+    }
+
+    function previewCustomCvSkills() {
+      const text = document.getElementById('customCvText').value || '';
+      const skills = extractSkillsFromText(text);
+      document.getElementById('cvSkillCount').innerText = String(skills.length);
+      const box = document.getElementById('cvSkillsPreview');
+      if (skills.length === 0) {
+        box.innerHTML = '<span style="font-size:12px;color:#64748b;">Chưa phát hiện kỹ năng nào.</span>';
+      } else {
+        box.innerHTML = skills.slice(0, 40).map(s => `<span class="ats-tag ats-matched">${escapeHtml(s)}</span>`).join('');
+      }
+    }
+
+    function scoreJobsWithCustomCv(cvObj) {
+      const cvSkillSet = new Set(cvObj.skills || []);
+      const cvBullets = cvObj.bullets || [];
+      allJobs.forEach(job => {
+        const jdText = (job.title || '') + ' ' + (job.description || '');
+        const jdSkills = extractSkillsFromText(jdText);
+        let matched = [];
+        let gaps = [];
+        let pct = 0;
+
+        if (jdSkills.length > 0) {
+          jdSkills.forEach(sk => {
+            if (cvSkillSet.has(sk)) matched.push(sk);
+            else gaps.push(sk);
+          });
+          pct = Math.round((matched.length / jdSkills.length) * 100);
+        } else {
+          const orig = originalJobsSnapshot[job.id];
+          pct = orig ? orig.match_pct : (job.match_pct || 0);
+          matched = orig ? [...orig.matched_skills] : [];
+          gaps = orig ? [...orig.gaps] : [];
+        }
+
+        const intel = job.company_intel || {};
+        const penalty = Number(intel.scandal_penalty || 0);
+        if (penalty < 0) pct = Math.max(0, pct + penalty);
+        if (intel.reputation_level === 'danger') pct = Math.min(25, pct);
+
+        const jdWords = new Set(
+          jdText.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 4)
+        );
+        const rankedBullets = cvBullets.map(b => {
+          const words = b.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/);
+          let overlap = 0;
+          const seen = new Set();
+          words.forEach(w => {
+            if (jdWords.has(w) && !seen.has(w)) {
+              seen.add(w);
+              overlap++;
+            }
+          });
+          matched.forEach(sk => {
+            if (b.toLowerCase().includes(sk)) overlap += 3;
+          });
+          return { bullet: b, score: overlap };
+        }).sort((a, b) => b.score - a.score).slice(0, 5).filter(x => x.score > 0);
+
+        job.match_pct = Math.max(0, Math.min(100, pct));
+        job.matched_skills = matched;
+        job.gaps = gaps;
+        job._custom_cv_diff = {
+          label: cvObj.label || 'Custom CV',
+          matched,
+          gaps,
+          matchingBullets: rankedBullets.map(x => ({ source: cvObj.label || 'Custom CV', bullet: x.bullet }))
+        };
+      });
+
+      const btnTxt = document.getElementById('cvBtnText');
+      if (btnTxt) btnTxt.innerText = `CV: ${(cvObj.label || 'Custom').slice(0, 14)} ✓`;
+    }
+
+    function applyCustomCv() {
+      const text = (document.getElementById('customCvText').value || '').trim();
+      const label = (document.getElementById('customCvLabel').value || 'Custom CV').trim();
+      if (!text || text.length < 30) {
+        showToast('Hãy upload hoặc dán nội dung CV (tối thiểu 30 ký tự).');
+        return;
+      }
+      const skills = extractSkillsFromText(text);
+      const bullets = extractBulletsFromText(text);
+      activeCustomCv = {
+        label,
+        text,
+        skills,
+        bullets,
+        updatedAt: new Date().toISOString()
+      };
+      try {
+        localStorage.setItem(CUSTOM_CV_STORAGE_KEY, JSON.stringify(activeCustomCv));
+      } catch (e) {}
+      scoreJobsWithCustomCv(activeCustomCv);
+      recalculateLocalStats();
+      renderJobs();
+      closeCvUploadModal();
+      showToast(`✓ Đã chấm lại ${allJobs.length} job theo "${label}" (${skills.length} kỹ năng)!`);
+    }
+
+    function resetCustomCv() {
+      activeCustomCv = null;
+      try {
+        localStorage.removeItem(CUSTOM_CV_STORAGE_KEY);
+      } catch (e) {}
+      allJobs.forEach(job => {
+        const orig = originalJobsSnapshot[job.id];
+        if (orig) {
+          job.match_pct = orig.match_pct;
+          job.matched_skills = [...orig.matched_skills];
+          job.gaps = [...orig.gaps];
+        }
+        delete job._custom_cv_diff;
+      });
+      const btnTxt = document.getElementById('cvBtnText');
+      if (btnTxt) btnTxt.innerText = 'Nhồi CV';
+      document.getElementById('customCvLabel').value = '';
+      document.getElementById('customCvText').value = '';
+      document.getElementById('cvFileStatus').innerText = 'Đã quay về profile mặc định.';
+      previewCustomCvSkills();
+      recalculateLocalStats();
+      renderJobs();
+      closeCvUploadModal();
+      showToast('✓ Đã khôi phục điểm Match theo profile mặc định.');
+    }
+
+    // Merge offline localStorage state if opened as standalone file
+    function initLocalOverrides() {
+      initStaticModeUI();
+      try {
+        const storedCv = JSON.parse(localStorage.getItem(CUSTOM_CV_STORAGE_KEY) || 'null');
+        if (storedCv && storedCv.text) {
+          activeCustomCv = storedCv;
+          scoreJobsWithCustomCv(storedCv);
+        }
+        const storedStatuses = JSON.parse(localStorage.getItem('job_statuses') || '{}');
+        const storedNotes = JSON.parse(localStorage.getItem('job_notes') || '{}');
+        const storedCompanyNotes = JSON.parse(localStorage.getItem('company_notes') || '{}');
+        allJobs.forEach(j => {
+          if (storedStatuses[j.id]) {
+            j.status = storedStatuses[j.id].status || j.status;
+            if (storedStatuses[j.id].applied_date) j.applied_date = storedStatuses[j.id].applied_date;
+          }
+          if (storedNotes[j.id]) {
+            j.notes = storedNotes[j.id];
+          }
+          if (storedCompanyNotes[j.company] && !j.company_notes) {
+            j.company_notes = storedCompanyNotes[j.company];
+          }
+        });
+        recalculateLocalStats();
+      } catch (e) {}
+    }
+
+    function recalculateLocalStats() {
+      let stats = { total: allJobs.length, new: 0, shortlisted: 0, applied: 0, interview: 0, offer: 0, skipped: 0, expired: 0, ghosted: 0, needs_follow_up: 0 };
+      const curDate = new Date();
+      allJobs.forEach(j => {
+        const st = j.status || 'new';
+        if (st === 'expired' || j.is_expired) stats.expired++;
+        else if (st === 'ghosted') stats.ghosted++;
+        else if (st === 'new' || !st) stats.new++;
+        else if (st === 'shortlisted') stats.shortlisted++;
+        else if (st === 'applied') {
+          stats.applied++;
+          if (j.applied_date) {
+            const ad = new Date(j.applied_date);
+            const diffDays = Math.floor((curDate - ad) / (1000 * 60 * 60 * 24));
+            j.days_since_applied = diffDays;
+            if (diffDays >= 7) {
+              j.needs_follow_up = true;
+              stats.needs_follow_up++;
+            }
+          }
+        }
+        else if (st === 'interview') stats.interview++;
+        else if (st === 'offer') stats.offer++;
+        else if (st === 'skipped') stats.skipped++;
+      });
+      updateStatsUI(stats);
+    }
+
+    function isForeignCompany(j) {
+      const intel = j.company_intel || {};
+      if (typeof intel.is_foreign === 'boolean') return intel.is_foreign;
+      const orig = (intel.origin || '').toLowerCase();
+      if (!orig || orig.startsWith('🇻🇳') || orig.startsWith('🌐')) return false;
+      if ((j.company || '').toLowerCase().includes('freelancer')) return false;
+      return true;
+    }
+
+    function isQuickMoney(j) {
+      if (j.bucket === 'freelance' || (j.source || '').toLowerCase() === 'freelancer') return true;
+      const blob = `${j.title || ''} ${j.work_mode || ''} ${j.salary || ''} ${(j.description || '').slice(0, 600)}`.toLowerCase();
+      return /freelance|part[- ]?time|contract|hourly|\/hr|fixed|bán thời gian|thời vụ|cộng tác viên|\bctv\b|quick money|short[- ]?term|crowdtest|ai trainer|data annotation|testerwork|testlio/i.test(blob);
+    }
+
+    function renderJobs() {
+      const grid = document.getElementById('jobsGrid');
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+      const bucketFilter = document.getElementById('bucketSelect').value;
+
+      const filtered = allJobs.filter(j => {
+        const isExp = (j.status === 'expired' || j.is_expired);
+        // Status filter
+        if (currentStatusFilter === 'all') {
+          // Default All view: only show active jobs, hide skipped, ghosted, and expired unless user searched
+          if ((j.status === 'skipped' || j.status === 'ghosted' || isExp) && !search) return false;
+        } else if (currentStatusFilter === 'quick_money') {
+          if (j.status === 'skipped' || j.status === 'ghosted' || j.status === 'rejected' || isExp) return false;
+          if (!isQuickMoney(j)) return false;
+        } else if (currentStatusFilter === 'new') {
+          if (isExp) return false;
+          if (j.status !== 'new' && j.status !== '') return false;
+        } else if (currentStatusFilter === 'expired') {
+          if (!isExp) return false;
+        } else {
+          if (j.status !== currentStatusFilter) return false;
+        }
+
+        // Bucket filter
+        if (bucketFilter === 'quick_money') {
+          if (!isQuickMoney(j)) return false;
+        } else if (bucketFilter === 'foreign_only') {
+          if (!isForeignCompany(j)) return false;
+        } else if (bucketFilter === 'remote_all') {
+          const isRem = (j.bucket === 'remote' || j.bucket === 'freelance' || (j.work_mode || '').toLowerCase().includes('remote'));
+          if (!isRem) return false;
+        } else if (bucketFilter !== 'all' && j.bucket !== bucketFilter) {
+          return false;
+        }
+
+        // Search text
+        if (search) {
+          const text = (j.title + ' ' + j.company + ' ' + (j.matched_skills || []).join(' ') + ' ' + (j.notes || '') + ' ' + (j.location || '')).toLowerCase();
+          if (!text.includes(search)) return false;
+        }
+
+        return true;
+      });
+
+      // Sink danger/scandal jobs to bottom; in Quick Money mode sort by pay/match/recency directly; otherwise prioritize foreign companies
+      filtered.sort((a, b) => {
+        const da = (a.company_intel && a.company_intel.trust_level === 'danger') ? 1 : 0;
+        const db = (b.company_intel && b.company_intel.trust_level === 'danger') ? 1 : 0;
+        if (da !== db) return da - db;
+        if (currentStatusFilter === 'quick_money' || bucketFilter === 'quick_money') {
+          const sa = (a.salary && a.salary.trim()) ? 1 : 0;
+          const sb = (b.salary && b.salary.trim()) ? 1 : 0;
+          if (sa !== sb) return sb - sa;
+        } else {
+          const fa = isForeignCompany(a) ? 1 : 0;
+          const fb = isForeignCompany(b) ? 1 : 0;
+          if (fa !== fb) return fb - fa;
+        }
+        const ma = a.match_pct || 0;
+        const mb = b.match_pct || 0;
+        if (ma !== mb) return mb - ma;
+        return String(b.first_seen || '').localeCompare(String(a.first_seen || ''));
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-muted);">
+            <h3>No jobs found matching your filters</h3>
+            <p style="margin-top: 6px; font-size: 13px;">Try changing the status tab, location dropdown, or clear the search query.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(j => {
+        const scoreClass = j.match_pct >= 75 ? 'score-high' : (j.match_pct >= 50 ? 'score-mid' : 'score-low');
+        const matchedChips = (j.matched_skills || []).slice(0, 6).map(s => `<span class="chip chip-have">✓ ${s}</span>`).join('');
+        const gapChips = (j.gaps || []).slice(0, 4).map(g => `<span class="chip chip-gap">+ ${g}</span>`).join('');
+        const domainChips = (j.domains || []).map(d => `<span class="chip chip-domain">🏢 ${d}</span>`).join('');
+        const intel = j.company_intel || {};
+        const repBadgeText = intel.reputation_badge || '';
+        const flagsChips = (j.flags || []).filter(f =>
+          f !== repBadgeText &&
+          !f.includes('Red Flag') && !f.includes('Phốt') && !f.includes('Review Cty') &&
+          !f.includes('Cờ bạc') && !f.includes('Khách hàng ẩn danh')
+        ).map(f => `<span class="meta-tag flag-tag">⚠️ ${escapeHtml(f)}</span>`).join('');
+
+        const isNewBadge = (j.status === 'new' || !j.status) ? `<span class="meta-tag badge-new">✨ NEW</span>` : '';
+        const quickBadge = isQuickMoney(j) ? `<span class="meta-tag" style="background:#422006;color:#fde047;border:1px solid #eab308;font-weight:700;">⚡ Quick Money</span>` : '';
+        const salaryBadge = j.salary ? `<span class="meta-tag salary-tag">💵 ${j.salary}</span>` : '';
+        const levelBadge = (j.level && j.level !== '?') ? `<span class="meta-tag">🏷️ ${j.level}</span>` : '';
+
+        // Work Mode Badge
+        let modeBadge = '';
+        if ((j.work_mode || '').toLowerCase().includes('remote') || j.bucket === 'remote' || j.bucket === 'freelance') {
+          modeBadge = `<span class="meta-tag" style="background: #064e3b; color: #a7f3d0; border: 1px solid #10b981; font-weight: 700;">🏠 100% Remote</span>`;
+        } else {
+          modeBadge = `<span class="meta-tag" style="background: #1e1b4b; color: #c7d2fe; border: 1px solid #6366f1;">🏢 Onsite/Hybrid HCM</span>`;
+        }
+
+        // Company Intel badges
+        const foreignBadge = isForeignCompany(j) ? `<span class="meta-tag" style="background:#0c4a6e;color:#bae6fd;border:1px solid #0284c7;font-weight:700;">🌍 Cty Nước Ngoài</span>` : '';
+        const originBadge = intel.origin ? `<span class="meta-tag">${escapeHtml(intel.origin)}</span>` : '';
+        const industryBadge = intel.industry ? `<span class="meta-tag">🏢 ${escapeHtml(intel.industry)}</span>` : '';
+
+        let riskBadge = '';
+        let cardRiskClass = '';
+        const scandalPen = Number(intel.scandal_penalty || 0);
+        const penSuffix = scandalPen < 0 ? ` (${scandalPen}đ)` : '';
+        if (intel.trust_level === 'danger') {
+          riskBadge = `<span class="meta-tag flag-danger">${escapeHtml(repBadgeText || '🚨 Red Flag / Phốt nặng')}${penSuffix}</span>`;
+          cardRiskClass = 'card-danger';
+        } else if (intel.trust_level === 'warning') {
+          riskBadge = `<span class="meta-tag flag-warn">${escapeHtml(repBadgeText || '⚠️ Cảnh báo Phốt / Review')}${penSuffix}</span>`;
+        } else if (intel.reputation_level === 'caution') {
+          riskBadge = `<span class="meta-tag flag-caution">${escapeHtml(repBadgeText || '🟡 Lưu ý Review Cty')}${penSuffix}</span>`;
+        } else if (intel.reputation_level === 'clean') {
+          riskBadge = `<span class="meta-tag flag-clean">${escapeHtml(repBadgeText || '✅ Review Sạch / Tốt')}</span>`;
+        }
+
+        const compNoteBadge = (j.company_notes && j.company_notes.trim()) ? `<span class="meta-tag" style="background:#064e3b;color:#a7f3d0;border:1px solid #059669;">📝 Đã lưu note cty</span>` : '';
+
+        // Status highlight
+        let appliedInfo = '';
+        if (j.status === 'applied') {
+          if (j.needs_follow_up) {
+            appliedInfo = `<span class="followup-alert">Applied ${j.days_since_applied}d ago (Follow up!)</span>`;
+          } else if (j.applied_date) {
+            appliedInfo = `<span class="applied-badge">Applied ${j.applied_date.substring(0,10)}</span>`;
+          }
+        }
+
+        let expiredBadge = '';
+        let cardExpiredClass = '';
+        if (j.status === 'expired' || j.is_expired) {
+          expiredBadge = `<span class="meta-tag badge-expired">⏰ ĐÃ ĐÓNG / HẾT HẠN</span>`;
+          cardExpiredClass = 'card-expired';
+        }
+
+        let deadLinkBadge = '';
+        if (j.is_link_dead || (j.flags || []).some(f => f.includes('Link gốc đã đóng') || f.includes('Link đã đóng'))) {
+          deadLinkBadge = `<span class="meta-tag flag-danger" style="background:#450a0a !important;color:#fca5a5 !important;border:1px solid #ef4444 !important;font-weight:700;">⚠️ Link gốc đã đóng</span>`;
+        }
+
+        const ghostFlags = (j.flags || []).filter(f =>
+          f.includes('Ghost') || f.includes('Reposted') || f.includes('Evergreen') || f.includes('quanh năm')
+        );
+        let ghostBadge = ghostFlags.map(f =>
+          `<span class="meta-tag" style="background:#451a03 !important;color:#fde68a !important;border:1px solid #d97706 !important;font-weight:700;">${escapeHtml(f)}</span>`
+        ).join('');
+
+        return `
+          <div class="job-card ${cardRiskClass} ${cardExpiredClass}" id="card-${j.id}">
+            <div>
+              <div class="card-top">
+                <div class="title-box">
+                  <h2>${escapeHtml(j.title)}</h2>
+                  <div class="company">${escapeHtml(j.company)}</div>
+                </div>
+                <div class="badge-score ${scoreClass}">
+                  ${j.match_pct}% Match
+                </div>
+              </div>
+
+              <div class="meta-row" style="margin-top: 10px;">
+                ${expiredBadge}
+                ${deadLinkBadge}
+                ${ghostBadge}
+                ${isNewBadge}
+                ${quickBadge}
+                ${foreignBadge}
+                ${modeBadge}
+                ${originBadge}
+                ${industryBadge}
+                <span class="meta-tag">📍 ${escapeHtml(j.location || (j.bucket === 'vn' ? 'TP.HCM' : 'Remote'))}</span>
+                ${levelBadge}
+                ${salaryBadge}
+                ${riskBadge}
+                ${compNoteBadge}
+                ${flagsChips}
+              </div>
+
+              <div class="skills-box" style="margin-top: 12px;">
+                ${matchedChips ? `<div class="skill-group">${matchedChips}</div>` : ''}
+                ${gapChips ? `<div class="skill-group">${gapChips}</div>` : ''}
+                ${domainChips ? `<div class="skill-group">${domainChips}</div>` : ''}
+              </div>
+            </div>
+
+            <!-- Triage & Notes -->
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
+              <div class="triage-bar">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span style="color: var(--text-muted); font-size: 11px;">Status:</span>
+                  <select class="status-select" onchange="updateJobStatus('${j.id}', this.value)">
+                    <option value="new" ${(j.status === 'new' || !j.status) ? 'selected' : ''}>✨ New</option>
+                    <option value="shortlisted" ${j.status === 'shortlisted' ? 'selected' : ''}>⭐ Shortlisted</option>
+                    <option value="applied" ${j.status === 'applied' ? 'selected' : ''}>📬 Applied</option>
+                    <option value="interview" ${j.status === 'interview' ? 'selected' : ''}>💼 Interviewing</option>
+                    <option value="offer" ${j.status === 'offer' ? 'selected' : ''}>🎉 Offer</option>
+                    <option value="expired" ${j.status === 'expired' ? 'selected' : ''}>⏰ Expired</option>
+                    <option value="ghosted" ${j.status === 'ghosted' ? 'selected' : ''}>👻 Ghosted (Im lặng)</option>
+                    <option value="skipped" ${j.status === 'skipped' ? 'selected' : ''}>🚫 Skipped</option>
+                    <option value="rejected" ${j.status === 'rejected' ? 'selected' : ''}>❌ Rejected</option>
+                  </select>
+                </div>
+                ${appliedInfo}
+              </div>
+
+              <div class="notes-box">
+                <input type="text" class="notes-input" placeholder="✏️ Personal notes (e.g. Applied via HR on LinkedIn)..." 
+                       value="${escapeHtml(j.notes || '')}" 
+                       onblur="updateJobNotes('${j.id}', this.value)"
+                       onkeydown="if(event.key === 'Enter') this.blur();">
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <div class="sources-list">
+                <span>via ${(j.source || 'web')}</span>
+                ${j.first_seen ? ` · <span>${j.first_seen.substring(0,10)}</span>` : ''}
+              </div>
+              <div class="card-actions">
+                <button class="doctor-btn" onclick="openDoctorModal('${j.id}', 'company')" style="background:#0f172a;border-color:#38bdf8;color:#38bdf8;">🏢 Soi Cty</button>
+                <button class="doctor-btn" onclick="openDoctorModal('${j.id}', 'cv')">🩺 CV Fix</button>
+                <a href="${j.url}" target="_blank" class="apply-btn">Apply ↗</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setFilterStatus(status) {
+      currentStatusFilter = status;
+      document.querySelectorAll('#statusTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-status') === status);
+      });
+      renderJobs();
+    }
+
+    // Update job status via API + local fallback
+    async function updateJobStatus(jobId, status) {
+      const job = allJobs.find(x => x.id === jobId);
+      if (job) {
+        job.status = status;
+        if (status === 'applied') {
+          job.applied_date = new Date().toISOString().substring(0,10);
+        }
+      }
+
+      // Try API first
+      try {
+        const resp = await fetch(`/api/jobs/${jobId}/status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status })
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          updateStatsUI(data.stats);
+        }
+      } catch (err) {
+        // Fallback to localStorage
+        try {
+          const saved = JSON.parse(localStorage.getItem('job_statuses') || '{}');
+          saved[jobId] = { status, applied_date: job.applied_date };
+          localStorage.setItem('job_statuses', JSON.stringify(saved));
+        } catch(e) {}
+        recalculateLocalStats();
+      }
+      renderJobs();
+    }
+
+    // Update job notes via API + local fallback
+    async function updateJobNotes(jobId, notes) {
+      const job = allJobs.find(x => x.id === jobId);
+      if (job) job.notes = notes;
+
+      try {
+        await fetch(`/api/jobs/${jobId}/notes`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ notes })
+        });
+      } catch (err) {
+        try {
+          const saved = JSON.parse(localStorage.getItem('job_notes') || '{}');
+          saved[jobId] = notes;
+          localStorage.setItem('job_notes', JSON.stringify(saved));
+        } catch(e) {}
+      }
+    }
+
+    function updateStatsUI(stats) {
+      if (!stats) return;
+      document.getElementById('statTotal').innerText = stats.total;
+      document.getElementById('statNew').innerText = stats.new;
+      document.getElementById('statShortlisted').innerText = stats.shortlisted;
+      document.getElementById('statApplied').innerText = stats.applied;
+      document.getElementById('statInterview').innerText = stats.interview;
+      document.getElementById('statOffer').innerText = stats.offer;
+      if (document.getElementById('statExpired')) {
+        document.getElementById('statExpired').innerText = stats.expired || 0;
+      }
+      if (document.getElementById('statGhosted')) {
+        document.getElementById('statGhosted').innerText = stats.ghosted || 0;
+      }
+      document.getElementById('statSkipped').innerText = stats.skipped;
+      const qmEl = document.getElementById('statQuickMoney');
+      if (qmEl) {
+        const qmCount = allJobs.filter(j => {
+          const isExp = (j.status === 'expired' || j.is_expired);
+          return !isExp && j.status !== 'skipped' && j.status !== 'ghosted' && j.status !== 'rejected' && isQuickMoney(j);
+        }).length;
+        qmEl.innerText = qmCount;
+      }
+
+      const fBanner = document.getElementById('followupBanner');
+      if (stats.needs_follow_up > 0) {
+        fBanner.style.display = 'block';
+        document.getElementById('followupCount').innerText = stats.needs_follow_up;
+      } else {
+        fBanner.style.display = 'none';
+      }
+    }
+
+    // Live Check for Dead / Closed Links
+    async function checkExpiredLinks() {
+      const btn = document.getElementById('btnCheckExpired');
+      const icon = document.getElementById('expIcon');
+      const txt = document.getElementById('expText');
+      if (btn) btn.disabled = true;
+      if (icon) icon.innerText = '⏳';
+      if (txt) txt.innerText = 'Đang lọc...';
+      showToast('🔍 Đang kiểm tra link & lọc việc làm đã đóng tuyển dụng...');
+
+      try {
+        const resp = await fetch('/api/jobs/check-expired', { method: 'POST' });
+        const data = await resp.json();
+        if (data.status === 'ok') {
+          showToast(`✓ Đã phát hiện & dọn dẹp ${data.total_marked || 0} job hết hạn / delisted!`);
+          const jobsResp = await fetch('/api/jobs');
+          const jobsData = await jobsResp.json();
+          if (jobsData.jobs) {
+            allJobs = jobsData.jobs;
+            updateStatsUI(jobsData.stats);
+            renderJobs();
+          }
+        }
+      } catch (err) {
+        showToast('Không thể kết nối máy chủ để kiểm tra hết hạn.');
+      } finally {
+        if (btn) btn.disabled = false;
+        if (icon) icon.innerText = '🧹';
+        if (txt) txt.innerText = 'Lọc Hết Hạn';
+      }
+    }
+
+    // Purge Expired Jobs from DB (Tombstone cleanup)
+    async function purgeExpiredJobs() {
+      if (!confirm("Bạn có chắc chắn muốn dọn sạch các tin đã hết hạn khỏi Database?\n\n• Toàn bộ mô tả và dữ liệu tin hết hạn sẽ được xóa vĩnh viễn khỏi máy để giải phóng dung lượng.\n• Hệ thống lưu lại mã băm (Tombstone) để không bao giờ bị cào trùng lại.")) {
+        return;
+      }
+      const btn = document.getElementById('btnPurgeExpired');
+      const icon = document.getElementById('purgeIcon');
+      const txt = document.getElementById('purgeText');
+      if (btn) btn.disabled = true;
+      if (icon) icon.innerText = '⏳';
+      if (txt) txt.innerText = 'Đang dọn...';
+      showToast('🗑️ Đang dọn sạch các tin hết hạn khỏi cơ sở dữ liệu...');
+
+      try {
+        const resp = await fetch('/api/jobs/purge-expired', { method: 'POST' });
+        const data = await resp.json();
+        if (data.status === 'ok') {
+          showToast(`✓ Đã dọn sạch ${data.purged_count} tin hết hạn khỏi database!`);
+          const jobsResp = await fetch('/api/jobs');
+          const jobsData = await jobsResp.json();
+          if (jobsData.jobs) {
+            allJobs = jobsData.jobs;
+            updateStatsUI(jobsData.stats);
+            renderJobs();
+          }
+        } else {
+          showToast('Lỗi khi dọn dẹp tin hết hạn.');
+        }
+      } catch (err) {
+        showToast('Không thể kết nối máy chủ để dọn dẹp.');
+      } finally {
+        if (btn) btn.disabled = false;
+        if (icon) icon.innerText = '🗑️';
+        if (txt) txt.innerText = 'Dọn Rác Hết Hạn';
+      }
+    }
+
+    // Trigger on-demand scan
+    async function triggerScan() {
+      if (IS_STATIC) {
+        showToast('Web đang ở chế độ tĩnh 24/7 — GitHub Actions tự quét mỗi 08:00 sáng (hoặc bấm Run workflow trên GitHub).');
+        return;
+      }
+      const btn = document.getElementById('btnScanNow');
+      const icon = document.getElementById('scanIcon');
+      const txt = document.getElementById('scanText');
+
+      btn.disabled = true;
+      icon.innerText = '⏳';
+      txt.innerText = 'Scanning...';
+
+      try {
+        const resp = await fetch('/api/scan', { method: 'POST' });
+        const res = await resp.json();
+        if (res.status === 'started' || res.status === 'completed') {
+          showToast('🚀 Scanner running in background! Will refresh shortly.');
+          pollScan();
+        }
+      } catch (e) {
+        showToast('Error starting scanner (Server might be offline)');
+        btn.disabled = false;
+        icon.innerText = '🔄';
+        txt.innerText = 'Scan Now';
+      }
+    }
+
+    async function pollScan() {
+      let attempts = 0;
+      const check = setInterval(async () => {
+        attempts++;
+        try {
+          const r = await fetch('/api/scan/status');
+          const d = await r.json();
+          if (!d.is_scanning || attempts > 60) {
+            clearInterval(check);
+            const jobsResp = await fetch('/api/jobs');
+            const jobsData = await jobsResp.json();
+            if (jobsData.jobs) {
+              allJobs = jobsData.jobs;
+              updateStatsUI(jobsData.stats);
+              renderJobs();
+            }
+            document.getElementById('btnScanNow').disabled = false;
+            document.getElementById('scanIcon').innerText = '🔄';
+            document.getElementById('scanText').innerText = 'Scan Now';
+            showToast('✓ Scan complete! Jobs updated.');
+          }
+        } catch (e) {}
+      }, 3000);
+    }
+
+    // Switch Modal Tabs
+    function switchModalTab(tab) {
+      const isCompany = (tab === 'company');
+      document.getElementById('modalTabBtnCompany').classList.toggle('active', isCompany);
+      document.getElementById('modalTabBtnDoctor').classList.toggle('active', !isCompany);
+      document.getElementById('modalCompanyTab').style.display = isCompany ? 'flex' : 'none';
+      document.getElementById('modalDoctorTab').style.display = !isCompany ? 'flex' : 'none';
+    }
+
+    // Modal Handler (Company Intel + CV Doctor)
+    function openDoctorModal(jobId, initialTab = 'company') {
+      const job = allJobs.find(x => x.id === jobId);
+      if (!job) return;
+      activeDoctorJob = job;
+
+      const intel = job.company_intel || {};
+      const adv = job.cv_advice || {};
+
+      document.getElementById('modalJobTitle').innerText = `${job.company} · ${job.title}`;
+      document.getElementById('modalJobMeta').innerText = `${job.location || 'HCMC'} · ${job.match_pct}% Match · Level: ${job.level || 'Junior/Mid'}`;
+
+      // 1. Populate Company Intel & Scandal ("Phốt") Shield
+      const banner = document.getElementById('modalRiskBanner');
+      let bannerMode = intel.trust_level || 'safe';
+      if (bannerMode === 'safe' && intel.reputation_level === 'caution') {
+        bannerMode = 'caution';
+      }
+      banner.className = 'risk-banner ' + bannerMode;
+      const modalPen = Number(intel.scandal_penalty || 0);
+      const penText = modalPen < 0 ? ` · Đã trừ ${Math.abs(modalPen)} điểm khi chấm Match` : '';
+      document.getElementById('modalRiskTitle').innerText = (intel.trust_label || '✅ Doanh nghiệp chính ngạch minh bạch') + penText;
+      
+      const tagsCont = document.getElementById('modalRiskTags');
+      const allRiskLines = [];
+      if (intel.risk_tags && intel.risk_tags.length > 0) {
+        intel.risk_tags.forEach(t => allRiskLines.push(t));
+      }
+      if (intel.review_summary && (!intel.risk_tags || !intel.risk_tags.some(t => t.includes(intel.review_summary)))) {
+        allRiskLines.push(`📋 Tóm tắt đánh giá: ${intel.review_summary}`);
+      }
+      if (allRiskLines.length > 0) {
+        tagsCont.innerHTML = allRiskLines.map(t => `<div style="margin-top:3px;">• ${escapeHtml(t)}</div>`).join('');
+        tagsCont.style.display = 'block';
+      } else {
+        tagsCont.innerHTML = '<div style="margin-top:3px;">• Không phát hiện phốt lớn, cờ bạc, iGaming hay điều khoản hợp đồng độc hại trong JD.</div>';
+        tagsCont.style.display = 'block';
+      }
+
+      document.getElementById('modalSpecOrigin').innerText = intel.origin || 'Chưa rõ';
+      document.getElementById('modalSpecType').innerText = intel.entity_type || 'Doanh nghiệp CNTT';
+      document.getElementById('modalSpecIndustry').innerText = intel.industry || 'Phần mềm & CNTT';
+      document.getElementById('modalSpecOwner').innerText = intel.owner_info || 'Tra cứu qua các liên kết bên dưới';
+
+      // Due Diligence Links
+      const links = intel.diligence_links || {};
+      const setHref = (id, url) => {
+        const el = document.getElementById(id);
+        if (el) el.href = url || '#';
+      };
+      setHref('linkGlassdoor', links.glassdoor);
+      setHref('linkVietnamWorks', links.vietnamworks);
+      setHref('linkIndeed', links.indeed);
+      setHref('linkLinkedIn', links.linkedin);
+      setHref('linkMasothue', links.masothue);
+      setHref('linkGoogleReviews', links.google_reviews);
+      setHref('linkGoogleFraud', links.google_fraud_check);
+
+      // Company Notes
+      document.getElementById('modalCompanyNotes').value = job.company_notes || '';
+
+      // 2. Populate CV Doctor
+      const customDiff = job._custom_cv_diff;
+      // Summary
+      const summaryEl = document.getElementById('modalSummaryText');
+      if (customDiff) {
+        summaryEl.innerText = `[Đang chấm theo CV tùy chỉnh: ${customDiff.label}] Khớp ${customDiff.matched.length} kỹ năng, thiếu ${customDiff.gaps.length} kỹ năng so với JD.\n\n` + (adv.summary_pitch || '');
+      } else {
+        summaryEl.innerText = adv.summary_pitch || 'Analyzing summary...';
+      }
+
+      // Bullets
+      const bulletsCont = document.getElementById('modalBulletsContainer');
+      const bullets = (customDiff && customDiff.matchingBullets && customDiff.matchingBullets.length > 0)
+        ? customDiff.matchingBullets
+        : (adv.top_bullets || []);
+      if (bullets.length > 0) {
+        bulletsCont.innerHTML = bullets.map((b, i) => `
+          <div class="bullet-item">
+            <div class="bullet-meta">Bullet #${i+1} · Context: ${escapeHtml(b.source || 'Experience')}</div>
+            <div>${escapeHtml(b.bullet)}</div>
+          </div>
+        `).join('');
+      } else {
+        bulletsCont.innerHTML = '<div style="font-size: 13px; color: var(--text-muted);">No specific bullets ranked.</div>';
+      }
+
+      // ATS Keywords
+      const atsCont = document.getElementById('modalAtsContainer');
+      const matchedList = customDiff ? customDiff.matched : (adv.high_impact_ats || []);
+      const missingList = customDiff ? customDiff.gaps : (adv.missing_to_add || []);
+      const matchedAts = matchedList.map(s => `<span class="ats-tag ats-matched">✓ ${escapeHtml(s)}</span>`).join('');
+      const missingAts = missingList.map(s => `<span class="ats-tag ats-missing">+ ${escapeHtml(s)} (${customDiff ? 'Thiếu trong CV' : 'Recommended to add'})</span>`).join('');
+      atsCont.innerHTML = (matchedAts + missingAts) || '<span style="font-size: 12px; color: var(--text-muted);">Standard QA keywords apply.</span>';
+
+      // Gap Mitigations
+      const gapsCont = document.getElementById('modalGapsContainer');
+      const gaps = adv.gap_mitigations || [];
+      if (gaps.length > 0) {
+        document.getElementById('modalGapsSection').style.display = 'block';
+        gapsCont.innerHTML = gaps.map(g => `
+          <div class="gap-guide">
+            <div><strong>Bridge for ${escapeHtml(g.skill)}:</strong></div>
+            <div style="margin-top: 4px; color: #cbd5e1;">${escapeHtml(g.advice)}</div>
+          </div>
+        `).join('');
+      } else {
+        document.getElementById('modalGapsSection').style.display = 'none';
+      }
+
+      // Checklist
+      const checkCont = document.getElementById('modalChecklistContainer');
+      const check = adv.checklist || [];
+      checkCont.innerHTML = check.map(c => {
+        const icon = c.status === 'pass' ? '✅' : (c.status === 'warning' ? '⚠️' : '❌');
+        const cls = c.status === 'pass' ? 'check-pass' : (c.status === 'warning' ? 'check-warn' : 'check-danger');
+        return `
+          <div class="checklist-item">
+            <span>${icon}</span>
+            <span class="${cls}"><strong>${escapeHtml(c.category)}:</strong> ${escapeHtml(c.text)}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Outreach Note
+      document.getElementById('modalOutreachText').innerText = adv.outreach_note || '';
+
+      // Activate selected tab & open modal
+      switchModalTab(initialTab);
+      document.getElementById('doctorModal').classList.add('active');
+    }
+
+    async function saveCompanyNotes() {
+      if (!activeDoctorJob) return;
+      const notes = document.getElementById('modalCompanyNotes').value;
+      activeDoctorJob.company_notes = notes;
+
+      // Sync across all jobs with identical company name
+      allJobs.forEach(j => {
+        if (j.company === activeDoctorJob.company) {
+          j.company_notes = notes;
+        }
+      });
+      renderJobs();
+
+      try {
+        const resp = await fetch(`/api/jobs/${activeDoctorJob.id}/company_notes`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ company_notes: notes })
+        });
+        if (resp.ok) {
+          showToast('✓ Đã lưu ghi chú công ty!');
+        } else {
+          showToast('Lỗi lưu ghi chú');
+        }
+      } catch (err) {
+        try {
+          const saved = JSON.parse(localStorage.getItem('company_notes') || '{}');
+          saved[activeDoctorJob.company] = notes;
+          localStorage.setItem('company_notes', JSON.stringify(saved));
+          showToast('✓ Đã lưu ghi chú (Offline)!');
+        } catch(e) {}
+      }
+    }
+
+    function closeDoctorModal() {
+      document.getElementById('doctorModal').classList.remove('active');
+    }
+
+    // Copy Utilities
+    let currentTunnelUrl = {{ tunnel_url|default('')|tojson }};
+    async function copyTunnelUrl() {
+      if (IS_STATIC) {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast('✓ Đã copy link web 24/7!');
+        return;
+      }
+      try {
+        const resp = await fetch('/api/tunnel');
+        const info = await resp.json();
+        if (info.public_url) currentTunnelUrl = info.public_url;
+        const target = currentTunnelUrl || info.lan_url || window.location.origin;
+        await navigator.clipboard.writeText(target);
+        showToast(currentTunnelUrl ? `✓ Copied Public Link: ${currentTunnelUrl}` : `✓ Copied LAN Link: ${target}`);
+      } catch (e) {
+        if (currentTunnelUrl) {
+          navigator.clipboard.writeText(currentTunnelUrl);
+          showToast(`✓ Copied: ${currentTunnelUrl}`);
+        } else {
+          showToast('Chưa có link Cloudflare — chạy Start_Job_Radar.bat để tạo.');
+        }
+      }
+    }
+
+    function copyText(elementId) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('✓ Copied to clipboard!');
+      });
+    }
+
+    function copyBullets() {
+      if (!activeDoctorJob || !activeDoctorJob.cv_advice) return;
+      const bullets = (activeDoctorJob.cv_advice.top_bullets || []).map(b => `• ${b.bullet}`).join('\n\n');
+      navigator.clipboard.writeText(bullets).then(() => {
+        showToast('✓ Copied all bullets to clipboard!');
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('copyToast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2500);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Close modal on escape or background click
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeDoctorModal();
+        closeCvUploadModal();
+      }
+    });
+    document.getElementById('doctorModal').addEventListener('click', e => {
+      if (e.target === document.getElementById('doctorModal')) closeDoctorModal();
+    });
+    document.getElementById('cvUploadModal').addEventListener('click', e => {
+      if (e.target === document.getElementById('cvUploadModal')) closeCvUploadModal();
+    });
+
+    // Run on startup
+    initLocalOverrides();
+    renderJobs();
+  </script>
+</body>
+</html>

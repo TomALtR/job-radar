@@ -1,0 +1,16 @@
+annotated-types
+beautifulsoup4
+curl_cffi
+feedparser
+Flask
+Jinja2
+markdownify
+openpyxl
+pandas
+pydantic
+python-dateutil
+python-jobspy
+PyYAML
+RapidFuzz
+requests
+winotify; sys_platform == "win32"
