@@ -61,6 +61,39 @@ CREATE TABLE IF NOT EXISTS repost_history (
     seen_count      INTEGER DEFAULT 1,
     ghosted_count   INTEGER DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS workspaces (
+    id            TEXT PRIMARY KEY,
+    display_name  TEXT NOT NULL,
+    role_headline TEXT DEFAULT '',
+    keywords      TEXT DEFAULT '[]',
+    skills        TEXT DEFAULT '[]',
+    created_at    TEXT,
+    updated_at    TEXT
+);
+CREATE TABLE IF NOT EXISTS user_cvs (
+    id                 TEXT PRIMARY KEY,
+    workspace_id       TEXT NOT NULL,
+    label              TEXT NOT NULL,
+    filename           TEXT DEFAULT '',
+    raw_text           TEXT NOT NULL,
+    extracted_skills   TEXT DEFAULT '[]',
+    extracted_keywords TEXT DEFAULT '[]',
+    bullets            TEXT DEFAULT '[]',
+    is_active          INTEGER DEFAULT 0,
+    updated_at         TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_user_cvs_ws ON user_cvs(workspace_id);
+CREATE TABLE IF NOT EXISTS user_job_states (
+    workspace_id  TEXT NOT NULL,
+    job_id        TEXT NOT NULL,
+    status        TEXT DEFAULT 'new',
+    applied_date  TEXT DEFAULT '',
+    notes         TEXT DEFAULT '',
+    company_notes TEXT DEFAULT '',
+    is_purged     INTEGER DEFAULT 0,
+    updated_at    TEXT,
+    PRIMARY KEY (workspace_id, job_id)
+);
 """
 
 
@@ -96,6 +129,7 @@ class Store:
             "notes": "TEXT DEFAULT ''",
             "updated_at": "TEXT DEFAULT ''",
             "is_link_dead": "INTEGER DEFAULT 0",
+            "workspace_id": "TEXT DEFAULT 'shared'",
         }
         for col, col_type in cols_to_add.items():
             if col not in existing_cols:
@@ -103,6 +137,23 @@ class Store:
                     self.db.execute(f"ALTER TABLE jobs ADD COLUMN {col} {col_type}")
                 except Exception:
                     pass
+        # Seed default workspace if not present
+        now_iso = datetime.now().strftime("%Y-%m-%d %H:%M")
+        self.db.execute(
+            """
+            INSERT OR IGNORE INTO workspaces (id, display_name, role_headline, keywords, skills, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "default",
+                "Default (QA / QE)",
+                "Quality Engineer · Mobile, Cross-Platform, API (Swagger) & AI Workflow",
+                json.dumps(["QA Engineer", "Software Tester", "Quality Engineer"], ensure_ascii=False),
+                "[]",
+                now_iso,
+                now_iso,
+            ),
+        )
         # Backfill repost_history from any existing jobs if not present yet
         self.db.execute("""
             INSERT OR IGNORE INTO repost_history (fp, company_norm, title_norm, first_ever_seen, last_seen, seen_count, ghosted_count)
@@ -155,7 +206,7 @@ class Store:
             setattr(j, "repost_count", repost_count)
             setattr(j, "ghosted_count", ghosted_count)
 
-    def save(self, jobs: list[Job], cv_doctor=None) -> None:
+    def save(self, jobs: list[Job], cv_doctor=None, workspace_id: str = "shared") -> None:
         now = datetime.now().strftime("%Y-%m-%d %H:%M")
         cur = self.db.cursor()
 
@@ -184,8 +235,8 @@ class Store:
                     id, fp, title, company, url, source, bucket,
                     location, work_mode, salary, level, match_pct,
                     matched_skills, gaps, domains, flags, description,
-                    cv_advice, company_intel, company_notes, first_seen, last_seen, status, applied_date, notes, updated_at
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    cv_advice, company_intel, company_notes, first_seen, last_seen, status, applied_date, notes, updated_at, workspace_id
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 ON CONFLICT(id) DO UPDATE SET
                     last_seen = excluded.last_seen,
                     match_pct = excluded.match_pct,
@@ -210,7 +261,7 @@ class Store:
                 advice_json,
                 intel_json,
                 comp_notes,
-                first_seen, now, status, applied_date, notes, now
+                first_seen, now, status, applied_date, notes, now, workspace_id or "shared"
             ))
             repost_cnt = getattr(j, "repost_count", 1) or 1
             cur.execute("""
@@ -495,6 +546,215 @@ class Store:
             except Exception:
                 pass
 
+        return d
+
+    # -------------------- Multi-Workspace / CV / State CRUD --------------------
+
+    def _ws_row_to_dict(self, row: sqlite3.Row) -> dict[str, Any]:
+        d = dict(row)
+        for key in ("keywords", "skills"):
+            try:
+                d[key] = json.loads(d.get(key) or "[]")
+            except Exception:
+                d[key] = []
+        return d
+
+    def _cv_row_to_dict(self, row: sqlite3.Row) -> dict[str, Any]:
+        d = dict(row)
+        for key in ("extracted_skills", "extracted_keywords", "bullets"):
+            try:
+                d[key] = json.loads(d.get(key) or "[]")
+            except Exception:
+                d[key] = []
+        d["is_active"] = bool(d.get("is_active", 0))
+        return d
+
+    def list_workspaces(self) -> list[dict[str, Any]]:
+        rows = self.db.execute(
+            "SELECT * FROM workspaces ORDER BY CASE WHEN id='default' THEN 0 ELSE 1 END, updated_at DESC"
+        ).fetchall()
+        return [self._ws_row_to_dict(r) for r in rows]
+
+    def upsert_workspace(
+        self,
+        ws_id: str,
+        display_name: str,
+        role_headline: str = "",
+        keywords: Optional[list[str]] = None,
+        skills: Optional[list[str]] = None,
+    ) -> dict[str, Any]:
+        now = datetime.now().strftime("%Y-%m-%d %H:%M")
+        kw_json = json.dumps(list(keywords or []), ensure_ascii=False)
+        sk_json = json.dumps(list(skills or []), ensure_ascii=False)
+        self.db.execute(
+            """
+            INSERT INTO workspaces (id, display_name, role_headline, keywords, skills, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                display_name = excluded.display_name,
+                role_headline = excluded.role_headline,
+                keywords = excluded.keywords,
+                skills = excluded.skills,
+                updated_at = excluded.updated_at
+            """,
+            (ws_id, display_name, role_headline, kw_json, sk_json, now, now),
+        )
+        self.db.commit()
+        row = self.db.execute("SELECT * FROM workspaces WHERE id=?", (ws_id,)).fetchone()
+        return self._ws_row_to_dict(row) if row else {}
+
+    def delete_workspace(self, ws_id: str) -> bool:
+        if not ws_id or ws_id == "default":
+            return False
+        cur = self.db.cursor()
+        cur.execute("DELETE FROM user_cvs WHERE workspace_id=?", (ws_id,))
+        cur.execute("DELETE FROM user_job_states WHERE workspace_id=?", (ws_id,))
+        cur.execute("DELETE FROM jobs WHERE workspace_id=?", (ws_id,))
+        cur.execute("DELETE FROM workspaces WHERE id=?", (ws_id,))
+        deleted = cur.rowcount > 0
+        self.db.commit()
+        return deleted
+
+    def list_cvs(self, workspace_id: str = "default") -> list[dict[str, Any]]:
+        rows = self.db.execute(
+            "SELECT * FROM user_cvs WHERE workspace_id=? ORDER BY is_active DESC, updated_at DESC",
+            (workspace_id,),
+        ).fetchall()
+        return [self._cv_row_to_dict(r) for r in rows]
+
+    def save_cv(
+        self,
+        cv_id: str,
+        workspace_id: str,
+        label: str,
+        raw_text: str,
+        filename: str = "",
+        extracted_skills: Optional[list[str]] = None,
+        extracted_keywords: Optional[list[str]] = None,
+        bullets: Optional[list[str]] = None,
+        is_active: bool = True,
+    ) -> dict[str, Any]:
+        now = datetime.now().strftime("%Y-%m-%d %H:%M")
+        cur = self.db.cursor()
+        if is_active:
+            cur.execute("UPDATE user_cvs SET is_active=0 WHERE workspace_id=?", (workspace_id,))
+        cur.execute(
+            """
+            INSERT INTO user_cvs (
+                id, workspace_id, label, filename, raw_text,
+                extracted_skills, extracted_keywords, bullets, is_active, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                workspace_id = excluded.workspace_id,
+                label = excluded.label,
+                filename = excluded.filename,
+                raw_text = excluded.raw_text,
+                extracted_skills = excluded.extracted_skills,
+                extracted_keywords = excluded.extracted_keywords,
+                bullets = excluded.bullets,
+                is_active = excluded.is_active,
+                updated_at = excluded.updated_at
+            """,
+            (
+                cv_id,
+                workspace_id,
+                label,
+                filename,
+                raw_text,
+                json.dumps(list(extracted_skills or []), ensure_ascii=False),
+                json.dumps(list(extracted_keywords or []), ensure_ascii=False),
+                json.dumps(list(bullets or []), ensure_ascii=False),
+                1 if is_active else 0,
+                now,
+            ),
+        )
+        self.db.commit()
+        row = cur.execute("SELECT * FROM user_cvs WHERE id=?", (cv_id,)).fetchone()
+        return self._cv_row_to_dict(row) if row else {}
+
+    def set_active_cv(self, workspace_id: str, cv_id: Optional[str]) -> bool:
+        cur = self.db.cursor()
+        cur.execute("UPDATE user_cvs SET is_active=0 WHERE workspace_id=?", (workspace_id,))
+        updated = True
+        if cv_id:
+            cur.execute(
+                "UPDATE user_cvs SET is_active=1 WHERE workspace_id=? AND id=?",
+                (workspace_id, cv_id),
+            )
+            updated = cur.rowcount > 0
+        self.db.commit()
+        return updated
+
+    def delete_cv(self, workspace_id: str, cv_id: str) -> bool:
+        cur = self.db.cursor()
+        cur.execute("DELETE FROM user_cvs WHERE workspace_id=? AND id=?", (workspace_id, cv_id))
+        deleted = cur.rowcount > 0
+        self.db.commit()
+        return deleted
+
+    def get_workspace_states(self, workspace_id: str = "default") -> dict[str, dict[str, Any]]:
+        rows = self.db.execute(
+            "SELECT * FROM user_job_states WHERE workspace_id=?", (workspace_id,)
+        ).fetchall()
+        out: dict[str, dict[str, Any]] = {}
+        for r in rows:
+            d = dict(r)
+            d["is_purged"] = bool(d.get("is_purged", 0))
+            out[d["job_id"]] = d
+        return out
+
+    def upsert_job_state(
+        self,
+        workspace_id: str,
+        job_id: str,
+        status: Optional[str] = None,
+        applied_date: Optional[str] = None,
+        notes: Optional[str] = None,
+        company_notes: Optional[str] = None,
+        is_purged: Optional[bool] = None,
+    ) -> dict[str, Any]:
+        now = datetime.now().strftime("%Y-%m-%d %H:%M")
+        cur = self.db.cursor()
+        existing = cur.execute(
+            "SELECT * FROM user_job_states WHERE workspace_id=? AND job_id=?",
+            (workspace_id, job_id),
+        ).fetchone()
+        if existing:
+            cur_status = status if status is not None else existing["status"]
+            cur_applied = applied_date if applied_date is not None else existing["applied_date"]
+            cur_notes = notes if notes is not None else existing["notes"]
+            cur_cnotes = company_notes if company_notes is not None else existing["company_notes"]
+            cur_purged = (1 if is_purged else 0) if is_purged is not None else existing["is_purged"]
+        else:
+            cur_status = status if status is not None else "new"
+            cur_applied = applied_date if applied_date is not None else ""
+            cur_notes = notes if notes is not None else ""
+            cur_cnotes = company_notes if company_notes is not None else ""
+            cur_purged = 1 if is_purged else 0
+        if cur_status == "applied" and not cur_applied:
+            cur_applied = datetime.now().strftime("%Y-%m-%d")
+        cur.execute(
+            """
+            INSERT INTO user_job_states (workspace_id, job_id, status, applied_date, notes, company_notes, is_purged, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(workspace_id, job_id) DO UPDATE SET
+                status = excluded.status,
+                applied_date = excluded.applied_date,
+                notes = excluded.notes,
+                company_notes = excluded.company_notes,
+                is_purged = excluded.is_purged,
+                updated_at = excluded.updated_at
+            """,
+            (workspace_id, job_id, cur_status, cur_applied, cur_notes, cur_cnotes, cur_purged, now),
+        )
+        self.db.commit()
+        row = cur.execute(
+            "SELECT * FROM user_job_states WHERE workspace_id=? AND job_id=?",
+            (workspace_id, job_id),
+        ).fetchone()
+        d = dict(row) if row else {}
+        if d:
+            d["is_purged"] = bool(d.get("is_purged", 0))
         return d
 
     def log_run(self, total_raw: int, kept: int, new: int, health: str) -> None:

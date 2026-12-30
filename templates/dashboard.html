@@ -879,6 +879,155 @@
       z-index: 300;
     }
 
+    /* Rescan Progress Banner */
+    #rescanBanner {
+      display: none;
+      max-width: 1400px;
+      margin: 12px auto 0;
+      padding: 0 24px;
+    }
+    .rescan-box {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.14));
+      border: 1px solid #10b981;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #ecfdf5;
+    }
+    .rescan-box.error {
+      border-color: #f59e0b;
+      background: rgba(120, 53, 15, 0.35);
+      color: #fef3c7;
+    }
+    .badge-cv-scan {
+      background: #1e3a8a !important;
+      color: #bfdbfe !important;
+      border: 1px solid #60a5fa !important;
+      font-weight: 700;
+    }
+
+    /* Workspace Switcher & CV Library Split Layout */
+    .cv-lib-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 14px;
+      min-height: 360px;
+    }
+    .cv-list-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .cv-item-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cv-item-card:hover {
+      border-color: #38bdf8;
+    }
+    .cv-item-card.selected {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.12);
+    }
+    .cv-item-card.active-cv {
+      border-color: #10b981;
+    }
+    .cv-item-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+    .cv-item-meta {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .cv-badge-active {
+      display: inline-block;
+      background: #064e3b;
+      color: #6ee7b7;
+      border: 1px solid #10b981;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+      width: fit-content;
+    }
+    .cv-viewer-col {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .form-input-dark,
+    .form-textarea-dark {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #020617;
+      color: #f8fafc;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .form-textarea-dark {
+      line-height: 1.48;
+      resize: vertical;
+    }
+    .ws-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ws-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ws-card.active {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .sync-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .sync-status-box {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
     /* Mobile & Cross-Browser Responsive Fixes (Android/iOS: Brave, Chrome, Edge, Firefox) */
     @media (max-width: 768px) {
       header {
@@ -956,10 +1105,33 @@
       .select-input,
       .notes-input,
       .status-select,
+      .form-input-dark,
+      .form-textarea-dark,
       #customCvLabel,
-      #customCvText {
+      #customCvKeywords,
+      #customCvText,
+      #viewerCvLabel,
+      #viewerCvKeywords,
+      #viewerCvText,
+      #newWsName,
+      #newWsRole,
+      #sbUrl,
+      #sbAnonKey,
+      #sbEmail,
+      #sbPassword {
         width: 100%;
         font-size: 16px;
+      }
+
+      .cv-lib-layout,
+      .sync-grid {
+        grid-template-columns: 1fr;
+      }
+      .cv-list-col {
+        max-height: 220px;
+      }
+      #rescanBanner {
+        padding: 0 12px;
       }
 
       .grid {
@@ -1042,11 +1214,14 @@
     <div class="header-content">
       <div class="title-area">
         <h1>🎯 QA Job Radar & CV Doctor</h1>
-        <p>Candidate: <strong>Trinh Hoang Thong</strong> · Quality Engineer · Mobile, Cross-Platform, API (Swagger) &amp; AI Workflow</p>
+        <p>Phân vùng: <strong id="activeWorkspaceName">Default (QA / QE)</strong> · <span id="activeWorkspaceRole">Quality Engineer · Mobile, Cross-Platform, API (Swagger) &amp; AI Workflow</span></p>
       </div>
       <div class="header-actions">
-        <button class="btn btn-outline" id="btnUploadCv" onclick="openCvUploadModal()" title="Upload PDF/TXT hoặc dán nội dung CV để chấm lại điểm Match & CV Doctor" style="border-color:#10b981;color:#6ee7b7;">
-          📄 <span id="cvBtnText">Nhồi CV</span>
+        <button class="btn btn-outline" id="btnWorkspace" onclick="openWorkspaceModal()" title="Tách phân vùng dữ liệu cho từng người, Backup JSON &amp; đồng bộ Supabase Cloud" style="border-color:#a78bfa;color:#ddd6fe;">
+          👤 <span id="wsBtnText">Phân vùng</span>
+        </button>
+        <button class="btn btn-outline" id="btnUploadCv" onclick="openCvUploadModal()" title="Xem kho CV đã nhồi, sửa CV hoặc upload CV mới để chấm lại &amp; quét lại hệ thống" style="border-color:#10b981;color:#6ee7b7;">
+          📄 <span id="cvBtnText">Kho CV</span>
         </button>
         <button class="btn btn-outline" id="btnCopyTunnel" onclick="copyTunnelUrl()" title="Copy link Cloudflare Tunnel để mở trên điện thoại" style="border-color:#0284c7;color:#7dd3fc;">
           🌐 <span id="tunnelBtnText">{% if tunnel_url %}Copy Public Link{% else %}Public Link{% endif %}</span>
@@ -1080,6 +1255,17 @@
       <div class="stat-pill" onclick="setFilterStatus('expired')">⏰ Expired: <span class="stat-expired" id="statExpired">{{ stats.expired|default(0) }}</span></div>
       <div class="stat-pill" onclick="setFilterStatus('ghosted')">👻 Ghosted: <span class="stat-skipped" id="statGhosted">{{ stats.ghosted|default(0) }}</span></div>
       <div class="stat-pill" onclick="setFilterStatus('skipped')">🚫 Skipped: <span class="stat-skipped" id="statSkipped">{{ stats.skipped }}</span></div>
+    </div>
+  </div>
+
+  <!-- Live Rescan Banner (shown automatically when uploading/applying a new CV) -->
+  <div id="rescanBanner">
+    <div class="rescan-box" id="rescanBox">
+      <div id="rescanBannerText">🔄 Đang quét lại hệ thống theo CV mới...</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-outline btn-sm" id="rescanGhBtn" style="display:none;border-color:#38bdf8;color:#bae6fd;" onclick="openGitHubDeepScan()">🚀 Quét sâu VN (GitHub Actions) ↗</button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('rescanBanner').style.display='none'">✕</button>
+      </div>
     </div>
   </div>
 
@@ -1348,47 +1534,235 @@
     </div>
   </div>
 
-  <!-- Custom CV Upload & Live Re-Score Modal -->
+  <!-- Custom CV Library, Viewer/Editor & Live Rescan Modal -->
   <div class="modal-overlay" id="cvUploadModal">
-    <div class="modal-card" style="max-width:740px;">
+    <div class="modal-card" style="max-width:980px;">
       <div class="modal-header">
         <div>
-          <h2 style="font-size:17px;color:#fff;">📄 Nhồi CV thủ công &amp; Chấm lại Match %</h2>
-          <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Xử lý 100% trong trình duyệt (riêng tư, lưu trên localStorage, không gửi file lên server nào).</p>
+          <h2 style="font-size:17px;color:#fff;">📄 Kho CV &amp; Quét Lại Hệ Thống Theo CV</h2>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Lưu riêng theo phân vùng <strong id="cvModalWsName" style="color:#ddd6fe;">Default (QA / QE)</strong> trong <span id="cvStorageEngineLabel">IndexedDB</span>. Nhồi CV mới sẽ tự động chấm lại và quét thêm job live.</p>
         </div>
         <button class="modal-close" onclick="closeCvUploadModal()">&times;</button>
       </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab-btn" id="cvTabBtnLibrary" onclick="switchCvModalTab('library')">
+          📂 Kho CV đã nhồi (<span id="cvLibCount">0</span>)
+        </button>
+        <button class="modal-tab-btn active" id="cvTabBtnAdd" onclick="switchCvModalTab('add')">
+          ➕ Nhồi CV mới
+        </button>
+      </div>
+
       <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <label class="btn btn-outline" style="cursor:pointer;border-color:#10b981;color:#6ee7b7;">
-            📂 Chọn file CV (.pdf, .txt, .md, .html)
-            <input type="file" id="customCvFile" accept=".pdf,.txt,.md,.html" style="display:none;" onchange="handleCvFileUpload(event)">
+        <!-- TAB 1: CV LIBRARY & FULL VIEWER/EDITOR -->
+        <div id="cvLibraryTab" style="display:none;flex-direction:column;gap:12px;">
+          <div id="cvLibraryEmpty" style="display:none;text-align:center;padding:36px 16px;background:#0f172a;border:1px dashed #334155;border-radius:10px;color:#94a3b8;">
+            <p style="font-size:14px;margin-bottom:10px;">Phân vùng này chưa có CV nào được lưu.</p>
+            <button class="btn btn-primary" onclick="switchCvModalTab('add')" style="background:#10b981;color:#052e16;">➕ Nhồi CV đầu tiên</button>
+          </div>
+          <div class="cv-lib-layout" id="cvLibraryLayout">
+            <div class="cv-list-col" id="cvLibraryList"></div>
+            <div class="cv-viewer-col" id="cvViewerPane">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:12px;color:#94a3b8;" id="viewerCvMeta">Chọn một CV ở danh sách để xem nội dung đầy đủ.</span>
+                <span id="viewerCvActiveBadge"></span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" class="sync-grid">
+                <div>
+                  <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:3px;">Tên nhãn CV:</label>
+                  <input type="text" id="viewerCvLabel" class="form-input-dark" placeholder="Tên CV">
+                </div>
+                <div>
+                  <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:3px;">Từ khóa tìm job (cách nhau bởi dấu phẩy):</label>
+                  <input type="text" id="viewerCvKeywords" class="form-input-dark" placeholder="VD: QA Engineer, Playwright, Python">
+                </div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Kỹ năng đã trích xuất (<strong id="viewerCvSkillCount" style="color:#6ee7b7;">0</strong>):</div>
+                <div id="viewerCvSkills" class="ats-tags-container" style="min-height:20px;max-height:84px;overflow-y:auto;"></div>
+              </div>
+              <div>
+                <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:3px;">Nội dung CV đầy đủ (có thể xem &amp; chỉnh sửa trực tiếp):</label>
+                <textarea id="viewerCvText" rows="10" class="form-textarea-dark" oninput="refreshViewerSkillsPreview()"></textarea>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-outline btn-sm" onclick="copyViewerCv()">📋 Copy CV</button>
+                  <button class="btn btn-outline btn-sm" onclick="downloadViewerCv()">⬇️ Tải .txt</button>
+                  <button class="btn btn-outline btn-sm" onclick="saveViewerCvEdits()">💾 Lưu sửa</button>
+                  <button class="btn btn-outline btn-sm" style="border-color:#ef4444;color:#fca5a5;" onclick="deleteViewerCv()">🗑️ Xóa CV</button>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-outline btn-sm" onclick="resetCustomCv()">🔄 Về Profile mặc định</button>
+                  <button class="btn btn-primary btn-sm" style="background:#10b981;color:#052e16;font-weight:700;" onclick="applyViewerCvAndRescan()">⚡ Áp dụng &amp; Quét lại hệ thống</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ADD / UPLOAD NEW CV -->
+        <div id="cvAddTab" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <label class="btn btn-outline" style="cursor:pointer;border-color:#10b981;color:#6ee7b7;">
+              📂 Chọn file CV (.pdf, .txt, .md, .html)
+              <input type="file" id="customCvFile" accept=".pdf,.txt,.md,.html" style="display:none;" onchange="handleCvFileUpload(event)">
+            </label>
+            <span id="cvFileStatus" style="font-size:12px;color:var(--text-muted);">Chưa chọn file — bạn có thể upload hoặc dán text thẳng bên dưới.</span>
+          </div>
+
+          <div class="sync-grid">
+            <div>
+              <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">Tên nhãn CV (để phân biệt nhiều bản):</label>
+              <input type="text" id="customCvLabel" class="form-input-dark" placeholder="VD: Frontend React / QA Engineer / Support">
+            </div>
+            <div>
+              <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">Từ khóa quét job mới (tự đoán hoặc sửa tay):</label>
+              <input type="text" id="customCvKeywords" class="form-input-dark" placeholder="VD: Frontend Engineer, React, TypeScript">
+            </div>
+          </div>
+
+          <div>
+            <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">Nội dung CV (tự động trích từ PDF hoặc dán tay):</label>
+            <textarea id="customCvText" rows="8" class="form-textarea-dark" placeholder="Dán toàn bộ nội dung CV của bạn vào đây..." oninput="previewCustomCvSkills()"></textarea>
+          </div>
+
+          <div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px 12px;">
+            <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">
+              Vai trò đoán được: <strong id="cvRolePreview" style="color:#7dd3fc;">Chưa rõ</strong> · Kỹ năng nhận diện (<strong id="cvSkillCount" style="color:#6ee7b7;">0</strong>):
+            </div>
+            <div id="cvSkillsPreview" class="ats-tags-container" style="min-height:22px;">
+              <span style="font-size:12px;color:#64748b;">Chưa có dữ liệu.</span>
+            </div>
+          </div>
+
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#e2e8f0;cursor:pointer;">
+            <input type="checkbox" id="autoRescanOnSave" checked style="width:16px;height:16px;accent-color:#10b981;">
+            <span>Tự động quét lại hệ thống tìm job mới khớp CV này ngay khi lưu (Remotive, Jobicy, RemoteOK, Arbeitnow)</span>
           </label>
-          <span id="cvFileStatus" style="font-size:12px;color:var(--text-muted);">Chưa chọn file — bạn có thể upload hoặc dán text thẳng bên dưới.</span>
-        </div>
 
-        <div>
-          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">Tên nhãn CV (để phân biệt khi đổi giữa nhiều bản):</label>
-          <input type="text" id="customCvLabel" placeholder="VD: QA Engineer / Technical Support" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:13px;">
-        </div>
-
-        <div>
-          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">Nội dung CV (tự động trích từ PDF hoặc dán tay):</label>
-          <textarea id="customCvText" rows="8" placeholder="Dán toàn bộ nội dung CV của bạn vào đây..." oninput="previewCustomCvSkills()" style="width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:12.5px;line-height:1.45;resize:vertical;"></textarea>
-        </div>
-
-        <div style="background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px 12px;">
-          <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">
-            Kỹ năng nhận diện được (<strong id="cvSkillCount" style="color:#6ee7b7;">0</strong>):
-          </div>
-          <div id="cvSkillsPreview" class="ats-tags-container" style="min-height:22px;">
-            <span style="font-size:12px;color:#64748b;">Chưa có dữ liệu.</span>
+          <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+            <button class="btn btn-outline" onclick="resetCustomCv()">🔄 Về Profile mặc định</button>
+            <button class="btn btn-primary" onclick="applyCustomCv()" style="background:#10b981;color:#052e16;font-weight:700;">💾 Lưu vào Kho CV &amp; Chạy lại hệ thống</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
 
-        <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
-          <button class="btn btn-outline" onclick="resetCustomCv()">🔄 Về Profile mặc định</button>
-          <button class="btn btn-primary" onclick="applyCustomCv()" style="background:#10b981;color:#052e16;font-weight:700;">⚡ Phân tích &amp; Chấm lại toàn bộ Job</button>
+  <!-- Workspace Partition & Supabase Cloud Sync Modal -->
+  <div class="modal-overlay" id="workspaceModal">
+    <div class="modal-card" style="max-width:780px;">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size:17px;color:#fff;">👤 Phân vùng Dữ liệu &amp; Database</h2>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Tách riêng dữ liệu cho từng người dùng (CV, ghi chú, trạng thái ứng tuyển, job quét riêng) + cổng đồng bộ Supabase Free.</p>
+        </div>
+        <button class="modal-close" onclick="closeWorkspaceModal()">&times;</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab-btn active" id="wsTabBtnPartition" onclick="switchWorkspaceModalTab('partition')">
+          👥 Phân vùng Data
+        </button>
+        <button class="modal-tab-btn" id="wsTabBtnSync" onclick="switchWorkspaceModalTab('sync')">
+          ☁️ Supabase Cloud Sync
+        </button>
+      </div>
+
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+        <!-- TAB 1: WORKSPACES & LOCAL DB BACKUP -->
+        <div id="wsPartitionTab" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="sync-status-box">
+            💡 <strong>Cách dùng khi share cho bạn bè:</strong> Mỗi người tạo 1 phân vùng riêng bên dưới. Toàn bộ <em>Kho CV</em>, trạng thái <em>Applied/Skipped/Expired</em>, <em>ghi chú công ty</em> và <em>job quét riêng</em> sẽ nằm ở phân vùng riêng biệt — không bao giờ lẫn dữ liệu giữa 2 người.
+          </div>
+
+          <div class="doctor-section">
+            <div class="doctor-section-header">
+              <span class="doctor-section-title">📂 Danh sách Phân vùng hiện có</span>
+              <span id="dbEngineBadge" style="font-size:11px;color:#6ee7b7;">DB: IndexedDB (JobRadarDB)</span>
+            </div>
+            <div class="ws-list" id="workspaceList"></div>
+          </div>
+
+          <div class="doctor-section">
+            <div class="doctor-section-header">
+              <span class="doctor-section-title">➕ Tạo Phân vùng mới</span>
+            </div>
+            <div class="sync-grid">
+              <div>
+                <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:3px;">Tên phân vùng:</label>
+                <input type="text" id="newWsName" class="form-input-dark" placeholder="VD: Bạn A - Frontend">
+              </div>
+              <div>
+                <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:3px;">Vai trò / mô tả ngắn:</label>
+                <input type="text" id="newWsRole" class="form-input-dark" placeholder="VD: React / TypeScript / Remote">
+              </div>
+            </div>
+            <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+              <button class="btn btn-primary btn-sm" style="background:#8b5cf6;color:#fff;font-weight:700;" onclick="createWorkspaceFromForm()">➕ Tạo &amp; Chuyển phân vùng</button>
+            </div>
+          </div>
+
+          <div class="doctor-section">
+            <div class="doctor-section-header">
+              <span class="doctor-section-title">💾 Sao lưu / Chuyển dữ liệu giữa các máy (.json)</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="exportWorkspaceBackup()">📤 Export Backup (.json)</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                📥 Import Backup (.json)
+                <input type="file" id="importBackupFile" accept=".json" style="display:none;" onchange="importWorkspaceBackup(event)">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: SUPABASE CLOUD SYNC -->
+        <div id="wsSyncTab" style="display:none;flex-direction:column;gap:12px;">
+          <div class="sync-status-box">
+            <strong>☁️ Đồng bộ Điện thoại ↔ PC miễn phí (Supabase Free + RLS):</strong><br>
+            1. Tạo project miễn phí tại <a href="https://supabase.com" target="_blank" style="color:#38bdf8;">supabase.com</a> → mở <strong>SQL Editor</strong> → dán file <code style="color:#6ee7b7;">supabase/schema.sql</code> trong repo và bấm <strong>Run</strong>.<br>
+            2. Lấy <strong>Project URL</strong> &amp; <strong>anon public key</strong> (Settings → API) dán vào đây.<br>
+            3. Key chỉ lưu trong trình duyệt của bạn. Dữ liệu mỗi tài khoản được cô lập bằng Row-Level Security (RLS).
+          </div>
+
+          <div class="sync-grid">
+            <div>
+              <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:3px;">Supabase Project URL:</label>
+              <input type="text" id="sbUrl" class="form-input-dark" placeholder="https://xyzcompany.supabase.co">
+            </div>
+            <div>
+              <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:3px;">Supabase Anon Key:</label>
+              <input type="password" id="sbAnonKey" class="form-input-dark" placeholder="eyJhbGciOi...">
+            </div>
+          </div>
+
+          <div class="sync-grid">
+            <div>
+              <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:3px;">Email tài khoản đồng bộ:</label>
+              <input type="email" id="sbEmail" class="form-input-dark" placeholder="you@example.com">
+            </div>
+            <div>
+              <label style="font-size:11px;color:#94a3b8;display:block;margin-bottom:3px;">Mật khẩu:</label>
+              <input type="password" id="sbPassword" class="form-input-dark" placeholder="Tối thiểu 6 ký tự">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-primary btn-sm" onclick="supabaseSignIn()">🔐 Đăng nhập</button>
+            <button class="btn btn-outline btn-sm" onclick="supabaseSignUp()">🆕 Đăng ký tài khoản</button>
+            <button class="btn btn-outline btn-sm" onclick="supabaseSignOut()" style="border-color:#ef4444;color:#fca5a5;">🚪 Đăng xuất</button>
+            <span id="sbAuthStatus" style="font-size:12px;color:#94a3b8;">Chưa kết nối Cloud.</span>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px solid #334155;">
+            <button class="btn btn-primary btn-sm" id="btnSbPush" style="background:#10b981;color:#052e16;font-weight:700;" onclick="supabaseSyncPush()">☁️ Đẩy phân vùng lên Cloud (Push)</button>
+            <button class="btn btn-outline btn-sm" id="btnSbPull" style="border-color:#38bdf8;color:#7dd3fc;" onclick="supabaseSyncPull()">⬇️ Kéo phân vùng từ Cloud (Pull)</button>
+          </div>
+
+          <div class="sync-status-box" id="sbSyncLog">Chưa thực hiện đồng bộ nào trong phiên này.</div>
         </div>
       </div>
     </div>
@@ -1399,36 +1773,275 @@
 
   <script>
     const IS_STATIC = {{ is_static|default(false)|tojson }};
-    let allJobs = {{ jobs_json|safe }};
+    const BASE_JOBS = ({{ jobs_json|safe }}).map(j => JSON.parse(JSON.stringify(j)));
+    let allJobs = BASE_JOBS.map(j => JSON.parse(JSON.stringify(j)));
     const originalJobsSnapshot = {};
-    allJobs.forEach(j => {
-      originalJobsSnapshot[j.id] = {
-        match_pct: j.match_pct,
-        matched_skills: Array.isArray(j.matched_skills) ? [...j.matched_skills] : [],
-        gaps: Array.isArray(j.gaps) ? [...j.gaps] : [],
-      };
-    });
+    function indexOriginalSnapshot(jobsList) {
+      (jobsList || []).forEach(j => {
+        if (!originalJobsSnapshot[j.id]) {
+          originalJobsSnapshot[j.id] = {
+            match_pct: j.match_pct || 0,
+            matched_skills: Array.isArray(j.matched_skills) ? [...j.matched_skills] : [],
+            gaps: Array.isArray(j.gaps) ? [...j.gaps] : [],
+          };
+        }
+      });
+    }
+    indexOriginalSnapshot(BASE_JOBS);
+
+    let activeWorkspaceId = 'default';
+    let workspacesCache = [];
+    let workspaceCvsCache = [];
+    let workspaceStatesCache = {};
+    let workspaceCustomJobsCache = [];
+    let selectedViewerCvId = null;
     let activeCustomCv = null;
     let currentStatusFilter = 'all';
     let activeDoctorJob = null;
+    let lastRescanKeywords = [];
 
     const CUSTOM_CV_STORAGE_KEY = 'qa_job_radar_custom_cv';
+    const ACTIVE_WS_META_KEY = 'active_workspace_id';
+    const SB_CONFIG_STORAGE_KEY = 'jobradar_supabase_config';
+    const SB_SESSION_STORAGE_KEY = 'jobradar_supabase_session';
+    const MAX_CUSTOM_JOBS_PER_WS = 150;
+
+    // 130+ multi-domain skill lexicon (QA, Frontend, Backend, Mobile, DevOps, Data/AI, Support, PM/BA, Design, Marketing/Sales)
     const CV_SKILL_LEXICON = [
-      'python', 'robot framework', 'selenium', 'playwright', 'cypress', 'appium',
-      'java', 'javascript', 'typescript', 'pytest', 'postman', 'swagger',
-      'rest api', 'api testing', 'sql', 'mongodb', 'postgresql', 'mysql',
-      'jira', 'jql', 'confluence', 'zephyr', 'git', 'gitlab', 'github actions',
-      'jenkins', 'ci/cd', 'docker', 'kubernetes', 'aws', 'azure', 'gcp',
-      'linux', 'bash', 'ssh', 'networking', 'tcp/ip', 'wireshark', 'snmp',
-      'vmware', 'vsphere', 'kvm', 'saml sso', 'dlp', 'security testing',
-      'performance testing', 'jmeter', 'k6', 'manual testing', 'regression',
-      'functional testing', 'integration testing', 'test automation',
-      'test case design', 'root cause', 'triage', 'agile', 'scrum',
-      'android', 'ios', 'mobile testing', 'cross-platform', 'power automate',
-      'ocr', 'ai', 'llm', 'claude', 'chatgpt', 'mcp', 'devin', 'istqb',
-      'english', 'japanese', 'chinese', 'technical support', 'customer support',
-      'troubleshooting', 'log analysis', 'salesforce', 'servicenow', 'sap'
+      // QA / Testing
+      'qa', 'qc', 'manual testing', 'regression', 'functional testing', 'integration testing',
+      'test automation', 'test case design', 'exploratory testing', 'smoke testing', 'uat',
+      'selenium', 'playwright', 'cypress', 'appium', 'robot framework', 'pytest', 'junit', 'testng',
+      'postman', 'swagger', 'openapi', 'rest api', 'graphql', 'api testing', 'soap',
+      'jmeter', 'k6', 'locust', 'load testing', 'performance testing', 'security testing',
+      'penetration testing', 'owasp', 'burp suite', 'zephyr', 'testrail', 'qase', 'istqb',
+      'mobile testing', 'cross-platform', 'root cause', 'triage', 'bug tracking', 'defect management',
+      // Languages & Frontend
+      'python', 'java', 'javascript', 'typescript', 'c#', 'c++', 'golang', 'go', 'ruby', 'php',
+      'rust', 'kotlin', 'swift', 'dart', 'html', 'css', 'sass', 'tailwind', 'react', 'next.js',
+      'nextjs', 'vue', 'nuxt', 'angular', 'svelte', 'redux', 'vite', 'webpack', 'storybook',
+      'frontend', 'full stack', 'fullstack', 'ui development', 'accessibility',
+      // Backend & Databases
+      'node.js', 'nodejs', 'express', 'nestjs', 'django', 'flask', 'fastapi', 'spring boot',
+      'dotnet', '.net', 'laravel', 'rails', 'microservices', 'grpc', 'websocket', 'kafka',
+      'rabbitmq', 'redis', 'elasticsearch', 'sql', 'postgresql', 'mysql', 'mariadb', 'sqlite',
+      'mongodb', 'oracle', 'mssql', 'prisma', 'supabase', 'firebase', 'backend',
+      // Mobile
+      'android', 'ios', 'react native', 'flutter', 'xcode', 'adb', 'firebase test lab',
+      // DevOps / Cloud / Systems
+      'git', 'github', 'gitlab', 'bitbucket', 'github actions', 'gitlab ci', 'jenkins', 'ci/cd',
+      'docker', 'kubernetes', 'k8s', 'helm', 'terraform', 'ansible', 'nginx', 'apache',
+      'aws', 'azure', 'gcp', 'cloudflare', 'vercel', 'linux', 'ubuntu', 'bash', 'shell',
+      'powershell', 'ssh', 'networking', 'tcp/ip', 'wireshark', 'snmp', 'dns', 'vpn',
+      'vmware', 'vsphere', 'kvm', 'prometheus', 'grafana', 'datadog', 'sentry', 'devops', 'sre',
+      // Security & Enterprise
+      'saml sso', 'oauth', 'jwt', 'dlp', 'siem', 'soc', 'iam', 'zero trust',
+      // Data / AI / ML
+      'ai', 'llm', 'machine learning', 'deep learning', 'nlp', 'computer vision', 'ocr',
+      'pandas', 'numpy', 'scikit-learn', 'pytorch', 'tensorflow', 'spark', 'airflow', 'dbt',
+      'tableau', 'power bi', 'looker', 'excel', 'data analysis', 'data engineering', 'etl',
+      'prompt engineering', 'rag', 'langchain', 'claude', 'chatgpt', 'openai', 'gemini', 'mcp', 'devin',
+      'power automate', 'rpa', 'n8n', 'zapier', 'web scraping',
+      // Product / PM / BA / Design
+      'agile', 'scrum', 'kanban', 'jira', 'jql', 'confluence', 'linear', 'notion', 'trello',
+      'product management', 'business analysis', 'roadmap', 'user stories', 'prd', 'figma',
+      'sketch', 'adobe xd', 'ux', 'ui design', 'wireframing', 'prototyping', 'design system',
+      // Support / CS / Marketing / Sales
+      'technical support', 'customer support', 'customer success', 'troubleshooting', 'log analysis',
+      'zendesk', 'intercom', 'freshdesk', 'salesforce', 'hubspot', 'servicenow', 'sap', 'erp',
+      'crm', 'seo', 'sem', 'google analytics', 'content marketing', 'copywriting', 'social media',
+      'sales', 'b2b', 'lead generation', 'account management', 'english', 'japanese', 'chinese', 'korean'
     ];
+
+    const DEFAULT_WORKSPACE = {
+      id: 'default',
+      display_name: 'Default (QA / QE)',
+      role_headline: 'Quality Engineer · Mobile, Cross-Platform, API (Swagger) & AI Workflow',
+      keywords: ['QA Engineer', 'Software Tester', 'Quality Engineer'],
+      skills: [],
+      updated_at: new Date().toISOString()
+    };
+
+    // ==================== IndexedDB Layer (JobRadarDB) + localStorage fallback ====================
+    const JobRadarDB = {
+      name: 'JobRadarDB',
+      version: 1,
+      db: null,
+      mode: 'indexeddb',
+      async open() {
+        if (this.db) return this.db;
+        if (!window.indexedDB) {
+          this.mode = 'localStorage';
+          return null;
+        }
+        return new Promise(resolve => {
+          let settled = false;
+          const finish = (dbObj, mode) => {
+            if (settled) return;
+            settled = true;
+            this.db = dbObj;
+            this.mode = mode;
+            resolve(dbObj);
+          };
+          const timer = setTimeout(() => finish(null, 'localStorage'), 1800);
+          try {
+            const req = window.indexedDB.open(this.name, this.version);
+            req.onupgradeneeded = e => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('workspaces')) db.createObjectStore('workspaces', { keyPath: 'id' });
+              if (!db.objectStoreNames.contains('cvs')) {
+                const s = db.createObjectStore('cvs', { keyPath: 'id' });
+                s.createIndex('workspace_id', 'workspace_id', { unique: false });
+              }
+              if (!db.objectStoreNames.contains('job_states')) {
+                const s = db.createObjectStore('job_states', { keyPath: 'key' });
+                s.createIndex('workspace_id', 'workspace_id', { unique: false });
+              }
+              if (!db.objectStoreNames.contains('custom_jobs')) {
+                const s = db.createObjectStore('custom_jobs', { keyPath: 'key' });
+                s.createIndex('workspace_id', 'workspace_id', { unique: false });
+              }
+              if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+            };
+            req.onsuccess = e => { clearTimeout(timer); finish(e.target.result, 'indexeddb'); };
+            req.onerror = () => { clearTimeout(timer); finish(null, 'localStorage'); };
+            req.onblocked = () => { clearTimeout(timer); finish(null, 'localStorage'); };
+          } catch (err) {
+            clearTimeout(timer);
+            finish(null, 'localStorage');
+          }
+        });
+      },
+      _lsKey(storeName) { return `jobradar_v2_${storeName}`; },
+      _lsRead(storeName) {
+        try { return JSON.parse(localStorage.getItem(this._lsKey(storeName)) || '{}'); } catch (e) { return {}; }
+      },
+      _lsWrite(storeName, mapObj) {
+        try { localStorage.setItem(this._lsKey(storeName), JSON.stringify(mapObj)); } catch (e) {}
+      },
+      _pk(storeName, item) {
+        return (storeName === 'workspaces' || storeName === 'cvs') ? item.id : item.key;
+      },
+      async getAll(storeName) {
+        const db = await this.open();
+        if (!db) return Object.values(this._lsRead(storeName));
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction(storeName, 'readonly');
+            const req = tx.objectStore(storeName).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve(Object.values(this._lsRead(storeName)));
+          } catch (e) { resolve(Object.values(this._lsRead(storeName))); }
+        });
+      },
+      async put(storeName, item) {
+        const db = await this.open();
+        if (!db) {
+          const map = this._lsRead(storeName);
+          map[this._pk(storeName, item)] = item;
+          this._lsWrite(storeName, map);
+          return item;
+        }
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).put(item);
+            tx.oncomplete = () => resolve(item);
+            tx.onerror = () => resolve(item);
+          } catch (e) { resolve(item); }
+        });
+      },
+      async putMany(storeName, items) {
+        if (!items || items.length === 0) return;
+        const db = await this.open();
+        if (!db) {
+          const map = this._lsRead(storeName);
+          items.forEach(it => { map[this._pk(storeName, it)] = it; });
+          this._lsWrite(storeName, map);
+          return;
+        }
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction(storeName, 'readwrite');
+            const st = tx.objectStore(storeName);
+            items.forEach(it => st.put(it));
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) { resolve(); }
+        });
+      },
+      async delete(storeName, pkVal) {
+        const db = await this.open();
+        if (!db) {
+          const map = this._lsRead(storeName);
+          delete map[pkVal];
+          this._lsWrite(storeName, map);
+          return;
+        }
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).delete(pkVal);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) { resolve(); }
+        });
+      },
+      async getMeta(key, fallback = null) {
+        const db = await this.open();
+        if (!db) {
+          const map = this._lsRead('meta');
+          return map[key] ? map[key].value : fallback;
+        }
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction('meta', 'readonly');
+            const req = tx.objectStore('meta').get(key);
+            req.onsuccess = () => resolve(req.result ? req.result.value : fallback);
+            req.onerror = () => resolve(fallback);
+          } catch (e) { resolve(fallback); }
+        });
+      },
+      async setMeta(key, value) {
+        return this.put('meta', { key, value, updated_at: new Date().toISOString() });
+      },
+      async getByWorkspace(storeName, wsId) {
+        const all = await this.getAll(storeName);
+        return all.filter(x => x && x.workspace_id === wsId);
+      },
+      async clearWorkspace(wsId) {
+        for (const st of ['cvs', 'job_states', 'custom_jobs']) {
+          const items = await this.getByWorkspace(st, wsId);
+          for (const it of items) {
+            await this.delete(st, this._pk(st, it));
+          }
+        }
+      }
+    };
+
+    function updateDbEngineLabels() {
+      const label = JobRadarDB.mode === 'indexeddb' ? 'IndexedDB (JobRadarDB)' : 'localStorage (fallback)';
+      const e1 = document.getElementById('dbEngineBadge');
+      if (e1) e1.innerText = `DB: ${label}`;
+      const e2 = document.getElementById('cvStorageEngineLabel');
+      if (e2) e2.innerText = label;
+    }
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36);
+    }
+
+    function slugifyWsId(name) {
+      const base = (name || 'user').toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'ws';
+      return `${base}-${Date.now().toString(36).slice(-4)}`;
+    }
 
     function initStaticModeUI() {
       if (!IS_STATIC) return;
@@ -1500,6 +2113,49 @@
         .filter(line => line.length >= 35 && line.length <= 360);
     }
 
+    function detectRoleAndKeywords(text, skills) {
+      const lower = (text || '').toLowerCase();
+      const roleRules = [
+        { re: /\b(qa|qc|quality engineer|quality assurance|software tester|sdet|test automation)\b/i, role: 'QA / Software Tester', kws: ['QA Engineer', 'Test Automation', 'Software Tester'] },
+        { re: /\b(frontend|front-end|react developer|vue developer|angular developer)\b/i, role: 'Frontend Developer', kws: ['Frontend Developer', 'React', 'TypeScript'] },
+        { re: /\b(backend|back-end|node\.?js developer|java developer|golang|django|fastapi|spring boot)\b/i, role: 'Backend Developer', kws: ['Backend Developer', 'API', 'Node.js'] },
+        { re: /\b(full[- ]?stack)\b/i, role: 'Full-Stack Developer', kws: ['Fullstack Developer', 'React', 'Node.js'] },
+        { re: /\b(flutter|react native|android developer|ios developer|mobile developer)\b/i, role: 'Mobile Developer', kws: ['Mobile Developer', 'Flutter', 'Android'] },
+        { re: /\b(devops|site reliability|\bsre\b|cloud engineer|platform engineer)\b/i, role: 'DevOps / Cloud Engineer', kws: ['DevOps Engineer', 'Docker', 'AWS'] },
+        { re: /\b(data analyst|data engineer|data scientist|machine learning|ai engineer)\b/i, role: 'Data / AI Engineer', kws: ['Data Engineer', 'Python', 'SQL'] },
+        { re: /\b(product manager|product owner|business analyst)\b/i, role: 'Product / Business Analyst', kws: ['Product Manager', 'Business Analyst', 'Agile'] },
+        { re: /\b(ui\/ux|ux designer|product designer|graphic designer)\b/i, role: 'UI/UX Designer', kws: ['Product Designer', 'UI/UX', 'Figma'] },
+        { re: /\b(technical support|customer support|customer success|helpdesk|it support)\b/i, role: 'Support / Customer Success', kws: ['Technical Support', 'Customer Support', 'Customer Success'] },
+        { re: /\b(marketing|seo specialist|content writer|social media|growth)\b/i, role: 'Marketing / Growth', kws: ['Marketing', 'SEO', 'Content'] },
+        { re: /\b(sales|business development|account executive|account manager)\b/i, role: 'Sales / BD', kws: ['Sales', 'Business Development', 'Account Manager'] }
+      ];
+      let detectedRole = 'Multi-domain Candidate';
+      let keywords = [];
+      for (const r of roleRules) {
+        if (r.re.test(lower)) {
+          detectedRole = r.role;
+          keywords = [...r.kws];
+          break;
+        }
+      }
+      const skillSet = skills || extractSkillsFromText(text);
+      const prioritySkills = skillSet.filter(s => !['english', 'vietnamese', 'git', 'jira', 'agile', 'scrum', 'ai', 'excel'].includes(s));
+      for (const sk of prioritySkills) {
+        if (keywords.length >= 5) break;
+        if (!keywords.some(k => k.toLowerCase() === sk.toLowerCase())) {
+          keywords.push(sk);
+        }
+      }
+      if (keywords.length === 0) keywords = ['QA', 'Software', 'Support'];
+      return { role: detectedRole, keywords: keywords.slice(0, 5) };
+    }
+
+    function parseKeywordsInput(val) {
+      return Array.from(new Set(
+        String(val || '').split(',').map(s => s.trim()).filter(Boolean)
+      )).slice(0, 8);
+    }
+
     function loadScriptOnce(src) {
       return new Promise((resolve, reject) => {
         if (document.querySelector(`script[src="${src}"]`)) {
@@ -1514,11 +2170,24 @@
       });
     }
 
-    function openCvUploadModal() {
-      if (activeCustomCv) {
-        document.getElementById('customCvLabel').value = activeCustomCv.label || '';
-        document.getElementById('customCvText').value = activeCustomCv.text || '';
-      }
+    // ==================== CV Library & Viewer/Editor ====================
+    function switchCvModalTab(tab) {
+      const isLib = (tab === 'library');
+      document.getElementById('cvTabBtnLibrary').classList.toggle('active', isLib);
+      document.getElementById('cvTabBtnAdd').classList.toggle('active', !isLib);
+      document.getElementById('cvLibraryTab').style.display = isLib ? 'flex' : 'none';
+      document.getElementById('cvAddTab').style.display = !isLib ? 'flex' : 'none';
+      if (isLib) renderCvLibrary();
+    }
+
+    function openCvUploadModal(initialTab = null) {
+      updateDbEngineLabels();
+      const ws = workspacesCache.find(w => w.id === activeWorkspaceId) || DEFAULT_WORKSPACE;
+      const wsEl = document.getElementById('cvModalWsName');
+      if (wsEl) wsEl.innerText = ws.display_name || activeWorkspaceId;
+      document.getElementById('cvLibCount').innerText = String(workspaceCvsCache.length);
+      const tabToOpen = initialTab || (workspaceCvsCache.length > 0 ? 'library' : 'add');
+      switchCvModalTab(tabToOpen);
       previewCustomCvSkills();
       document.getElementById('cvUploadModal').classList.add('active');
     }
@@ -1527,14 +2196,183 @@
       document.getElementById('cvUploadModal').classList.remove('active');
     }
 
+    function renderCvLibrary() {
+      document.getElementById('cvLibCount').innerText = String(workspaceCvsCache.length);
+      const emptyEl = document.getElementById('cvLibraryEmpty');
+      const layoutEl = document.getElementById('cvLibraryLayout');
+      const listEl = document.getElementById('cvLibraryList');
+
+      if (!workspaceCvsCache || workspaceCvsCache.length === 0) {
+        emptyEl.style.display = 'block';
+        layoutEl.style.display = 'none';
+        return;
+      }
+      emptyEl.style.display = 'none';
+      layoutEl.style.display = 'grid';
+
+      if (!selectedViewerCvId || !workspaceCvsCache.some(c => c.id === selectedViewerCvId)) {
+        const activeCv = workspaceCvsCache.find(c => c.is_active) || workspaceCvsCache[0];
+        selectedViewerCvId = activeCv.id;
+      }
+
+      listEl.innerHTML = workspaceCvsCache.map(cv => {
+        const isSel = cv.id === selectedViewerCvId;
+        const skillCnt = (cv.extracted_skills || cv.skills || []).length;
+        const dt = (cv.updated_at || '').slice(0, 16).replace('T', ' ');
+        return `
+          <div class="cv-item-card ${isSel ? 'selected' : ''} ${cv.is_active ? 'active-cv' : ''}" onclick="selectCvInViewer('${escapeHtml(cv.id)}')">
+            <div class="cv-item-title">${escapeHtml(cv.label || 'Custom CV')}</div>
+            ${cv.is_active ? '<span class="cv-badge-active">✓ Đang áp dụng</span>' : ''}
+            <div class="cv-item-meta">${cv.filename ? `📎 ${escapeHtml(cv.filename)} · ` : ''}${skillCnt} skills</div>
+            <div class="cv-item-meta">Cập nhật: ${escapeHtml(dt || 'mới')}</div>
+          </div>
+        `;
+      }).join('');
+
+      const sel = workspaceCvsCache.find(c => c.id === selectedViewerCvId);
+      if (sel) {
+        document.getElementById('viewerCvLabel').value = sel.label || '';
+        document.getElementById('viewerCvKeywords').value = (sel.extracted_keywords || sel.keywords || []).join(', ');
+        document.getElementById('viewerCvText').value = sel.raw_text || sel.text || '';
+        const dt = (sel.updated_at || '').slice(0, 16).replace('T', ' ');
+        document.getElementById('viewerCvMeta').innerText = `${sel.filename ? `File: ${sel.filename} · ` : ''}Cập nhật: ${dt || 'vừa xong'} · ${(sel.raw_text || sel.text || '').length} ký tự`;
+        document.getElementById('viewerCvActiveBadge').innerHTML = sel.is_active
+          ? '<span class="cv-badge-active">✓ Đang chấm điểm theo CV này</span>'
+          : '<span style="font-size:11px;color:#94a3b8;">Chưa kích hoạt</span>';
+        refreshViewerSkillsPreview();
+      }
+    }
+
+    function selectCvInViewer(cvId) {
+      selectedViewerCvId = cvId;
+      renderCvLibrary();
+    }
+
+    function refreshViewerSkillsPreview() {
+      const txt = document.getElementById('viewerCvText').value || '';
+      const sk = extractSkillsFromText(txt);
+      document.getElementById('viewerCvSkillCount').innerText = String(sk.length);
+      document.getElementById('viewerCvSkills').innerHTML = sk.length
+        ? sk.slice(0, 50).map(s => `<span class="ats-tag ats-matched">${escapeHtml(s)}</span>`).join('')
+        : '<span style="font-size:12px;color:#64748b;">Chưa phát hiện kỹ năng nào.</span>';
+    }
+
+    async function saveViewerCvEdits() {
+      const sel = workspaceCvsCache.find(c => c.id === selectedViewerCvId);
+      if (!sel) return;
+      const newLabel = (document.getElementById('viewerCvLabel').value || 'Custom CV').trim();
+      const newText = (document.getElementById('viewerCvText').value || '').trim();
+      if (newText.length < 30) {
+        showToast('Nội dung CV quá ngắn (tối thiểu 30 ký tự).');
+        return;
+      }
+      const skills = extractSkillsFromText(newText);
+      const det = detectRoleAndKeywords(newText, skills);
+      const rawKws = parseKeywordsInput(document.getElementById('viewerCvKeywords').value);
+      sel.label = newLabel;
+      sel.raw_text = newText;
+      sel.text = newText;
+      sel.extracted_skills = skills;
+      sel.skills = skills;
+      sel.extracted_keywords = rawKws.length ? rawKws : det.keywords;
+      sel.keywords = sel.extracted_keywords;
+      sel.bullets = extractBulletsFromText(newText);
+      sel.role = det.role;
+      sel.updated_at = new Date().toISOString();
+      await JobRadarDB.put('cvs', sel);
+      syncCvToBackendIfLocal(sel);
+      if (sel.is_active) {
+        activeCustomCv = sel;
+        scoreJobsWithCustomCv(activeCustomCv);
+        recalculateLocalStats();
+        renderJobs();
+      }
+      renderCvLibrary();
+      showToast(`✓ Đã lưu chỉnh sửa CV "${newLabel}"!`);
+    }
+
+    function copyViewerCv() {
+      const txt = document.getElementById('viewerCvText').value || '';
+      if (!txt) return;
+      navigator.clipboard.writeText(txt).then(() => showToast('✓ Đã copy toàn bộ nội dung CV!'));
+    }
+
+    function downloadViewerCv() {
+      const sel = workspaceCvsCache.find(c => c.id === selectedViewerCvId);
+      const txt = document.getElementById('viewerCvText').value || '';
+      if (!txt) return;
+      const safeName = ((sel && sel.label) || 'cv').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40);
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${safeName}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`✓ Đã tải ${safeName}.txt!`);
+    }
+
+    async function deleteViewerCv() {
+      const sel = workspaceCvsCache.find(c => c.id === selectedViewerCvId);
+      if (!sel) return;
+      if (!confirm(`Xóa vĩnh viễn CV "${sel.label}" khỏi phân vùng này?`)) return;
+      await JobRadarDB.delete('cvs', sel.id);
+      if (!IS_STATIC) {
+        fetch(`/api/workspaces/${encodeURIComponent(activeWorkspaceId)}/cvs/${encodeURIComponent(sel.id)}`, { method: 'DELETE' }).catch(() => {});
+      }
+      workspaceCvsCache = workspaceCvsCache.filter(c => c.id !== sel.id);
+      if (sel.is_active) {
+        activeCustomCv = null;
+        rebuildActiveJobs();
+      }
+      selectedViewerCvId = workspaceCvsCache.length ? workspaceCvsCache[0].id : null;
+      renderCvLibrary();
+      updateCvHeaderButton();
+      showToast(`✓ Đã xóa CV "${sel.label}".`);
+    }
+
+    async function applyViewerCvAndRescan() {
+      await saveViewerCvEdits();
+      const sel = workspaceCvsCache.find(c => c.id === selectedViewerCvId);
+      if (!sel) return;
+      for (const c of workspaceCvsCache) {
+        c.is_active = (c.id === sel.id);
+        await JobRadarDB.put('cvs', c);
+      }
+      if (!IS_STATIC) {
+        fetch(`/api/workspaces/${encodeURIComponent(activeWorkspaceId)}/cvs/${encodeURIComponent(sel.id)}/activate`, { method: 'POST' }).catch(() => {});
+      }
+      activeCustomCv = sel;
+      scoreJobsWithCustomCv(activeCustomCv);
+      recalculateLocalStats();
+      renderJobs();
+      updateCvHeaderButton();
+      closeCvUploadModal();
+      showToast(`✓ Đang áp dụng CV "${sel.label}" — bắt đầu quét lại hệ thống!`);
+      runLiveCvRescan(sel);
+    }
+
+    function syncCvToBackendIfLocal(cvObj) {
+      if (IS_STATIC) return;
+      fetch(`/api/workspaces/${encodeURIComponent(activeWorkspaceId)}/cvs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cvObj)
+      }).catch(() => {});
+    }
+
+    let lastUploadedFilename = '';
     async function handleCvFileUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
+      lastUploadedFilename = file.name || '';
       const statusEl = document.getElementById('cvFileStatus');
       const labelEl = document.getElementById('customCvLabel');
       const textEl = document.getElementById('customCvText');
       if (!labelEl.value.trim()) {
-        labelEl.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 32);
+        labelEl.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 36);
       }
 
       const ext = (file.name.split('.').pop() || '').toLowerCase();
@@ -1573,6 +2411,7 @@
           textEl.value = raw.trim();
           statusEl.innerText = `✓ Đã nạp ${file.name}`;
         }
+        document.getElementById('customCvKeywords').dataset.userEdited = '';
         previewCustomCvSkills();
       } catch (err) {
         statusEl.innerText = `⚠ Không đọc được ${file.name} (${err.message}). Hãy copy-paste text CV trực tiếp.`;
@@ -1582,19 +2421,29 @@
     function previewCustomCvSkills() {
       const text = document.getElementById('customCvText').value || '';
       const skills = extractSkillsFromText(text);
+      const det = detectRoleAndKeywords(text, skills);
       document.getElementById('cvSkillCount').innerText = String(skills.length);
+      const roleEl = document.getElementById('cvRolePreview');
+      if (roleEl) roleEl.innerText = text.trim() ? det.role : 'Chưa rõ';
+      const kwEl = document.getElementById('customCvKeywords');
+      if (kwEl && text.trim() && !kwEl.value.trim()) {
+        kwEl.value = det.keywords.join(', ');
+      }
       const box = document.getElementById('cvSkillsPreview');
       if (skills.length === 0) {
         box.innerHTML = '<span style="font-size:12px;color:#64748b;">Chưa phát hiện kỹ năng nào.</span>';
       } else {
-        box.innerHTML = skills.slice(0, 40).map(s => `<span class="ats-tag ats-matched">${escapeHtml(s)}</span>`).join('');
+        box.innerHTML = skills.slice(0, 45).map(s => `<span class="ats-tag ats-matched">${escapeHtml(s)}</span>`).join('');
       }
     }
 
     function scoreJobsWithCustomCv(cvObj) {
-      const cvSkillSet = new Set(cvObj.skills || []);
+      const cvSkills = cvObj.extracted_skills || cvObj.skills || [];
+      const cvSkillSet = new Set(cvSkills);
+      const cvKws = (cvObj.extracted_keywords || cvObj.keywords || []).map(k => k.toLowerCase()).filter(Boolean);
       const cvBullets = cvObj.bullets || [];
       allJobs.forEach(job => {
+        const titleLower = (job.title || '').toLowerCase();
         const jdText = (job.title || '') + ' ' + (job.description || '');
         const jdSkills = extractSkillsFromText(jdText);
         let matched = [];
@@ -1613,6 +2462,13 @@
           matched = orig ? [...orig.matched_skills] : [];
           gaps = orig ? [...orig.gaps] : [];
         }
+
+        // Bonus for title matching CV search keywords (helps non-QA friend CVs rank accurately)
+        let titleHits = 0;
+        cvKws.forEach(kw => {
+          if (kw.length >= 2 && titleLower.includes(kw)) titleHits++;
+        });
+        if (titleHits > 0) pct = Math.min(100, pct + Math.min(20, titleHits * 8));
 
         const intel = job.company_intel || {};
         const penalty = Number(intel.scandal_penalty || 0);
@@ -1648,42 +2504,103 @@
           matchingBullets: rankedBullets.map(x => ({ source: cvObj.label || 'Custom CV', bullet: x.bullet }))
         };
       });
-
-      const btnTxt = document.getElementById('cvBtnText');
-      if (btnTxt) btnTxt.innerText = `CV: ${(cvObj.label || 'Custom').slice(0, 14)} ✓`;
+      updateCvHeaderButton();
     }
 
-    function applyCustomCv() {
+    function updateCvHeaderButton() {
+      const btnTxt = document.getElementById('cvBtnText');
+      if (!btnTxt) return;
+      if (activeCustomCv) {
+        btnTxt.innerText = `CV: ${(activeCustomCv.label || 'Custom').slice(0, 12)} ✓`;
+      } else {
+        const cnt = workspaceCvsCache.length;
+        btnTxt.innerText = cnt > 0 ? `Kho CV (${cnt})` : 'Kho CV';
+      }
+    }
+
+    async function applyCustomCv() {
       const text = (document.getElementById('customCvText').value || '').trim();
       const label = (document.getElementById('customCvLabel').value || 'Custom CV').trim();
+      const shouldRescan = document.getElementById('autoRescanOnSave') ? document.getElementById('autoRescanOnSave').checked : true;
       if (!text || text.length < 30) {
         showToast('Hãy upload hoặc dán nội dung CV (tối thiểu 30 ký tự).');
         return;
       }
       const skills = extractSkillsFromText(text);
+      const det = detectRoleAndKeywords(text, skills);
+      const inputKws = parseKeywordsInput(document.getElementById('customCvKeywords').value);
+      const keywords = inputKws.length ? inputKws : det.keywords;
       const bullets = extractBulletsFromText(text);
-      activeCustomCv = {
+
+      // Deactivate previous CVs in current workspace
+      for (const c of workspaceCvsCache) {
+        c.is_active = false;
+        await JobRadarDB.put('cvs', c);
+      }
+
+      const cvObj = {
+        id: `cv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+        workspace_id: activeWorkspaceId,
         label,
+        filename: lastUploadedFilename || '',
+        raw_text: text,
         text,
+        role: det.role,
+        extracted_skills: skills,
         skills,
+        extracted_keywords: keywords,
+        keywords,
         bullets,
-        updatedAt: new Date().toISOString()
+        is_active: true,
+        updated_at: new Date().toISOString()
       };
-      try {
-        localStorage.setItem(CUSTOM_CV_STORAGE_KEY, JSON.stringify(activeCustomCv));
-      } catch (e) {}
+      lastUploadedFilename = '';
+      await JobRadarDB.put('cvs', cvObj);
+      workspaceCvsCache.unshift(cvObj);
+      selectedViewerCvId = cvObj.id;
+      activeCustomCv = cvObj;
+      syncCvToBackendIfLocal(cvObj);
+
+      // Update workspace headline hint if it's a custom workspace
+      const ws = workspacesCache.find(w => w.id === activeWorkspaceId);
+      if (ws && activeWorkspaceId !== 'default') {
+        ws.role_headline = `${det.role} · ${keywords.slice(0, 3).join(', ')}`;
+        ws.keywords = keywords;
+        ws.skills = skills.slice(0, 20);
+        ws.updated_at = new Date().toISOString();
+        await JobRadarDB.put('workspaces', ws);
+        updateWorkspaceHeaderUI();
+      }
+
+      // Reset add form fields for next upload
+      document.getElementById('customCvLabel').value = '';
+      document.getElementById('customCvKeywords').value = '';
+      document.getElementById('customCvText').value = '';
+      document.getElementById('cvFileStatus').innerText = `✓ Đã lưu "${label}" vào Kho CV!`;
+
       scoreJobsWithCustomCv(activeCustomCv);
       recalculateLocalStats();
       renderJobs();
+      updateCvHeaderButton();
       closeCvUploadModal();
-      showToast(`✓ Đã chấm lại ${allJobs.length} job theo "${label}" (${skills.length} kỹ năng)!`);
+      showToast(`✓ Đã lưu "${label}" (${skills.length} kỹ năng) & chấm lại ${allJobs.length} job!`);
+
+      if (shouldRescan) {
+        await runLiveCvRescan(cvObj);
+      }
     }
 
-    function resetCustomCv() {
+    async function resetCustomCv() {
       activeCustomCv = null;
-      try {
-        localStorage.removeItem(CUSTOM_CV_STORAGE_KEY);
-      } catch (e) {}
+      for (const c of workspaceCvsCache) {
+        if (c.is_active) {
+          c.is_active = false;
+          await JobRadarDB.put('cvs', c);
+        }
+      }
+      if (!IS_STATIC) {
+        fetch(`/api/workspaces/${encodeURIComponent(activeWorkspaceId)}/cvs/none/activate`, { method: 'POST' }).catch(() => {});
+      }
       allJobs.forEach(job => {
         const orig = originalJobsSnapshot[job.id];
         if (orig) {
@@ -1693,50 +2610,721 @@
         }
         delete job._custom_cv_diff;
       });
-      const btnTxt = document.getElementById('cvBtnText');
-      if (btnTxt) btnTxt.innerText = 'Nhồi CV';
-      document.getElementById('customCvLabel').value = '';
-      document.getElementById('customCvText').value = '';
-      document.getElementById('cvFileStatus').innerText = 'Đã quay về profile mặc định.';
-      previewCustomCvSkills();
+      updateCvHeaderButton();
       recalculateLocalStats();
       renderJobs();
       closeCvUploadModal();
-      showToast('✓ Đã khôi phục điểm Match theo profile mặc định.');
+      showToast('✓ Đã khôi phục điểm Match theo profile mặc định (CV vẫn còn lưu trong Kho).');
     }
 
-    // Merge offline localStorage state if opened as standalone file
-    function initLocalOverrides() {
-      initStaticModeUI();
+    // ==================== Live Multi-Source Rescan on CV Upload ====================
+    function showRescanBanner(msg, isError = false, showGhBtn = false) {
+      const wrap = document.getElementById('rescanBanner');
+      const box = document.getElementById('rescanBox');
+      const txt = document.getElementById('rescanBannerText');
+      const gh = document.getElementById('rescanGhBtn');
+      if (!wrap || !box || !txt) return;
+      wrap.style.display = 'block';
+      box.classList.toggle('error', !!isError);
+      txt.innerText = msg;
+      if (gh) gh.style.display = showGhBtn ? 'inline-flex' : 'none';
+    }
+
+    function openGitHubDeepScan() {
+      const kwHint = lastRescanKeywords.join(', ');
+      if (kwHint) {
+        navigator.clipboard.writeText(kwHint).catch(() => {});
+        showToast(`📋 Đã copy từ khóa "${kwHint}" — dán vào custom_keywords trên GitHub Actions!`);
+      }
+      window.open('https://github.com/TomALtR/job-radar/actions/workflows/daily_scan.yml', '_blank', 'noopener');
+    }
+
+    function stripHtmlToText(html) {
+      if (!html) return '';
+      return String(html).replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function buildQuickCompanyIntel(company) {
+      const q = encodeURIComponent(company || 'company');
+      return {
+        trust_level: 'safe',
+        trust_label: '🌐 Nguồn Remote Quốc tế (tự kiểm tra review trước khi apply)',
+        is_foreign: true,
+        origin: '🌍 Quốc tế (Remote)',
+        entity_type: 'Global Remote Company',
+        industry: 'Technology / Remote',
+        owner_info: 'Tra cứu nhanh qua Glassdoor / LinkedIn bên dưới',
+        diligence_links: {
+          glassdoor: `https://www.google.com/search?q=${q}+glassdoor+reviews`,
+          indeed: `https://www.google.com/search?q=${q}+indeed+reviews`,
+          linkedin: `https://www.linkedin.com/search/results/companies/?keywords=${q}`,
+          masothue: `https://masothue.com/Search/?q=${q}&type=auto`,
+          vietnamworks: `https://www.vietnamworks.com/tim-viec-lam?q=${q}`,
+          google_reviews: `https://www.google.com/search?q=${q}+review+employees`,
+          google_fraud_check: `https://www.google.com/search?q=${q}+scam+OR+review+OR+phot`
+        }
+      };
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 10000) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
-        const storedCv = JSON.parse(localStorage.getItem(CUSTOM_CV_STORAGE_KEY) || 'null');
-        if (storedCv && storedCv.text) {
-          activeCustomCv = storedCv;
-          scoreJobsWithCustomCv(storedCv);
+        const resp = await fetch(url, { signal: ctrl.signal });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return await resp.json();
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    async function runLiveCvRescan(cvObj) {
+      const keywords = (cvObj.extracted_keywords || cvObj.keywords || []).slice(0, 5);
+      const skills = cvObj.extracted_skills || cvObj.skills || [];
+      lastRescanKeywords = keywords.length ? keywords : skills.slice(0, 3);
+      const searchTerms = (lastRescanKeywords.length ? lastRescanKeywords : ['QA', 'Developer']).slice(0, 3);
+
+      // Local Flask mode: trigger full backend multi-source scan with --keywords
+      if (!IS_STATIC) {
+        showRescanBanner(`🔄 Đang chạy quét toàn hệ thống (VN + Remote) trên máy theo CV "${cvObj.label}" (từ khóa: ${searchTerms.join(', ')})...`);
+        try {
+          const resp = await fetch(`/api/workspaces/${encodeURIComponent(activeWorkspaceId)}/rescan`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ keywords: lastRescanKeywords })
+          });
+          if (resp.ok) {
+            pollScan();
+          } else {
+            showRescanBanner(`⚠ Máy chủ đang bận quét — thử lại sau ít phút.`, true);
+          }
+        } catch (err) {
+          showRescanBanner(`⚠ Không gọi được backend rescan (${err.message}).`, true);
         }
-        const storedStatuses = JSON.parse(localStorage.getItem('job_statuses') || '{}');
-        const storedNotes = JSON.parse(localStorage.getItem('job_notes') || '{}');
-        const storedCompanyNotes = JSON.parse(localStorage.getItem('company_notes') || '{}');
-        if (IS_STATIC) {
-          const purgedIds = new Set(JSON.parse(localStorage.getItem('purged_job_ids') || '[]'));
-          if (purgedIds.size > 0) {
-            allJobs = allJobs.filter(j => !purgedIds.has(j.id));
+        return;
+      }
+
+      // 24/7 Static mode: fetch 4 CORS-verified APIs (Remotive, Jobicy, RemoteOK, Arbeitnow) — NO Himalayas (no CORS)
+      showRescanBanner(`🔄 Đang quét lại live 4 nguồn (Remotive, Jobicy, RemoteOK, Arbeitnow) cho CV "${cvObj.label}" (${searchTerms.join(', ')})...`, false, true);
+
+      const kwLower = searchTerms.map(k => k.toLowerCase());
+      const skillSet = new Set(skills.map(s => s.toLowerCase()));
+      const matchesCvRelevance = (title, desc) => {
+        const tl = (title || '').toLowerCase();
+        if (kwLower.some(kw => kw.length >= 2 && tl.includes(kw))) return true;
+        const foundSkills = extractSkillsFromText(`${title} ${desc}`);
+        const overlap = foundSkills.filter(sk => skillSet.has(sk)).length;
+        return overlap >= 2;
+      };
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+      const toNormalizedJob = (raw, sourceTag) => {
+        const url = raw.url || '';
+        const company = raw.company || 'Unknown';
+        const title = raw.title || 'Untitled';
+        const desc = stripHtmlToText(raw.description || '').slice(0, 1800);
+        const id = `ws_${simpleHash(url || `${company}|${title}`)}`;
+        return {
+          id,
+          title,
+          company,
+          url,
+          source: `${sourceTag} (CV Scan)`,
+          bucket: 'remote',
+          location: raw.location || 'Remote / Global',
+          work_mode: 'Remote',
+          salary: raw.salary || '',
+          level: '',
+          match_pct: 50,
+          matched_skills: [],
+          gaps: [],
+          domains: [],
+          flags: [],
+          description: desc,
+          first_seen: todayStr,
+          last_seen: nowStr,
+          status: 'new',
+          applied_date: '',
+          notes: '',
+          company_notes: '',
+          is_custom_scan: true,
+          company_intel: buildQuickCompanyIntel(company),
+          cv_advice: {
+            summary_pitch: `Tailored for ${title} at ${company} using CV "${cvObj.label}". Focus on your matching keywords and skills below.`,
+            top_bullets: (cvObj.bullets || []).slice(0, 4).map(b => ({ source: cvObj.label, bullet: b })),
+            outreach_note: `Hi ${company} team, I'm interested in the ${title} role. My background closely matches your requirements—happy to share my CV and discuss how I can contribute.`
           }
-        }
-        allJobs.forEach(j => {
-          if (storedStatuses[j.id]) {
-            j.status = storedStatuses[j.id].status || j.status;
-            if (storedStatuses[j.id].applied_date) j.applied_date = storedStatuses[j.id].applied_date;
-          }
-          if (storedNotes[j.id]) {
-            j.notes = storedNotes[j.id];
-          }
-          if (storedCompanyNotes[j.company] && !j.company_notes) {
-            j.company_notes = storedCompanyNotes[j.company];
-          }
+        };
+      };
+
+      const tasks = [];
+      // 1. Remotive (top 2 keywords)
+      searchTerms.slice(0, 2).forEach(kw => {
+        tasks.push(
+          fetchJsonWithTimeout(`https://remotive.com/api/remote-jobs?search=${encodeURIComponent(kw)}&limit=25`)
+            .then(d => ({ src: 'Remotive', jobs: (d.jobs || []).map(j => toNormalizedJob({ title: j.title, company: j.company_name, url: j.url, location: j.candidate_required_location, salary: j.salary, description: j.description }, 'remotive')) }))
+            .catch(() => ({ src: 'Remotive', jobs: [], err: true }))
+        );
+      });
+      // 2. Jobicy (top 2 keywords)
+      searchTerms.slice(0, 2).forEach(kw => {
+        tasks.push(
+          fetchJsonWithTimeout(`https://jobicy.com/api/v2/remote-jobs?count=25&tag=${encodeURIComponent(kw)}`)
+            .then(d => ({ src: 'Jobicy', jobs: (d.jobs || []).map(j => toNormalizedJob({ title: j.jobTitle, company: j.companyName, url: j.url, location: j.jobGeo, salary: j.annualSalaryMin ? `$${j.annualSalaryMin}-${j.annualSalaryMax || ''}` : '', description: j.jobDescription }, 'jobicy')) }))
+            .catch(() => ({ src: 'Jobicy', jobs: [], err: true }))
+        );
+      });
+      // 3. RemoteOK (filtered)
+      tasks.push(
+        fetchJsonWithTimeout('https://remoteok.com/api')
+          .then(arr => {
+            const items = Array.isArray(arr) ? arr.slice(1) : [];
+            const matched = items.filter(j => matchesCvRelevance(j.position, `${(j.tags || []).join(' ')} ${stripHtmlToText(j.description || '')}`)).slice(0, 30);
+            return { src: 'RemoteOK', jobs: matched.map(j => toNormalizedJob({ title: j.position, company: j.company, url: j.url || j.apply_url, location: j.location || 'Remote', salary: j.salary_min ? `$${j.salary_min}-${j.salary_max || ''}` : '', description: `${(j.tags || []).join(', ')} ${j.description || ''}` }, 'remoteok')) };
+          })
+          .catch(() => ({ src: 'RemoteOK', jobs: [], err: true }))
+      );
+      // 4. Arbeitnow (filtered)
+      tasks.push(
+        fetchJsonWithTimeout('https://www.arbeitnow.com/api/job-board-api')
+          .then(d => {
+            const items = Array.isArray(d.data) ? d.data : [];
+            const matched = items.filter(j => matchesCvRelevance(j.title, `${(j.tags || []).join(' ')} ${stripHtmlToText(j.description || '')}`)).slice(0, 30);
+            return { src: 'Arbeitnow', jobs: matched.map(j => toNormalizedJob({ title: j.title, company: j.company_name, url: j.url, location: j.location || (j.remote ? 'Remote' : 'EU/Remote'), description: `${(j.tags || []).join(', ')} ${j.description || ''}` }, 'arbeitnow')) };
+          })
+          .catch(() => ({ src: 'Arbeitnow', jobs: [], err: true }))
+      );
+
+      const results = await Promise.all(tasks);
+      const existingUrls = new Set(BASE_JOBS.map(j => (j.url || '').toLowerCase()).filter(Boolean));
+      const existingIds = new Set(BASE_JOBS.map(j => j.id));
+      workspaceCustomJobsCache.forEach(r => {
+        if (r.job_json && r.job_json.url) existingUrls.add(r.job_json.url.toLowerCase());
+        existingIds.add(r.job_id);
+      });
+
+      const discovered = [];
+      const srcCounts = {};
+      results.forEach(r => {
+        if (r.err) srcCounts[r.src] = srcCounts[r.src] || 'err';
+        else srcCounts[r.src] = (typeof srcCounts[r.src] === 'number' ? srcCounts[r.src] : 0);
+        (r.jobs || []).forEach(job => {
+          const uLow = (job.url || '').toLowerCase();
+          if (!uLow || existingUrls.has(uLow) || existingIds.has(job.id)) return;
+          existingUrls.add(uLow);
+          existingIds.add(job.id);
+          discovered.push(job);
+          if (typeof srcCounts[r.src] === 'number') srcCounts[r.src]++;
+          else srcCounts[r.src] = 1;
         });
-        recalculateLocalStats();
+      });
+
+      if (discovered.length > 0) {
+        const records = discovered.map(job => ({
+          key: `${activeWorkspaceId}::${job.id}`,
+          workspace_id: activeWorkspaceId,
+          job_id: job.id,
+          job_json: job,
+          updated_at: new Date().toISOString()
+        }));
+        const merged = [...records, ...workspaceCustomJobsCache].slice(0, MAX_CUSTOM_JOBS_PER_WS);
+        // Clear old overflow if needed and put newest
+        await JobRadarDB.putMany('custom_jobs', merged);
+        workspaceCustomJobsCache = merged;
+      }
+
+      rebuildActiveJobs();
+      const summaryParts = Object.entries(srcCounts).map(([k, v]) => `${k}: ${v === 'err' ? 'bị chặn/timeout' : v}`);
+      showRescanBanner(
+        `✓ Đã quét xong 4 nguồn live cho CV "${cvObj.label}": thêm ${discovered.length} job mới (${summaryParts.join(' · ')}). Đang lưu riêng ở phân vùng "${(workspacesCache.find(w => w.id === activeWorkspaceId) || DEFAULT_WORKSPACE).display_name}".`,
+        false,
+        true
+      );
+    }
+
+    // ==================== Workspaces, Migration & JSON Backup ====================
+    function updateWorkspaceHeaderUI() {
+      const ws = workspacesCache.find(w => w.id === activeWorkspaceId) || DEFAULT_WORKSPACE;
+      const nameEl = document.getElementById('activeWorkspaceName');
+      const roleEl = document.getElementById('activeWorkspaceRole');
+      const btnEl = document.getElementById('wsBtnText');
+      if (nameEl) nameEl.innerText = ws.display_name || activeWorkspaceId;
+      if (roleEl) roleEl.innerText = ws.role_headline || 'Multi-domain Job Tracker';
+      if (btnEl) btnEl.innerText = activeWorkspaceId === 'default' ? 'Phân vùng' : (ws.display_name || activeWorkspaceId).slice(0, 12);
+    }
+
+    async function migrateLegacyLocalStorageIfNeeded() {
+      const migrated = await JobRadarDB.getMeta('migrated_v2', false);
+      if (migrated) return;
+      try {
+        const legacyCv = JSON.parse(localStorage.getItem(CUSTOM_CV_STORAGE_KEY) || 'null');
+        if (legacyCv && legacyCv.text) {
+          const sk = legacyCv.skills || extractSkillsFromText(legacyCv.text);
+          const det = detectRoleAndKeywords(legacyCv.text, sk);
+          await JobRadarDB.put('cvs', {
+            id: `cv_legacy_${Date.now().toString(36)}`,
+            workspace_id: 'default',
+            label: legacyCv.label || 'Migrated CV',
+            filename: '',
+            raw_text: legacyCv.text,
+            text: legacyCv.text,
+            role: det.role,
+            extracted_skills: sk,
+            skills: sk,
+            extracted_keywords: det.keywords,
+            keywords: det.keywords,
+            bullets: legacyCv.bullets || extractBulletsFromText(legacyCv.text),
+            is_active: true,
+            updated_at: legacyCv.updatedAt || new Date().toISOString()
+          });
+        }
+        const stMap = JSON.parse(localStorage.getItem('job_statuses') || '{}');
+        const ntMap = JSON.parse(localStorage.getItem('job_notes') || '{}');
+        const cnMap = JSON.parse(localStorage.getItem('company_notes') || '{}');
+        const purgedSet = new Set(JSON.parse(localStorage.getItem('purged_job_ids') || '[]'));
+        const allIds = new Set([...Object.keys(stMap), ...Object.keys(ntMap), ...purgedSet]);
+        const stateRecords = [];
+        allIds.forEach(jid => {
+          stateRecords.push({
+            key: `default::${jid}`,
+            workspace_id: 'default',
+            job_id: jid,
+            status: (stMap[jid] && stMap[jid].status) || 'new',
+            applied_date: (stMap[jid] && stMap[jid].applied_date) || '',
+            notes: ntMap[jid] || '',
+            company_notes: '',
+            is_purged: purgedSet.has(jid),
+            updated_at: new Date().toISOString()
+          });
+        });
+        if (Object.keys(cnMap).length > 0) {
+          await JobRadarDB.setMeta('company_notes_default', cnMap);
+        }
+        if (stateRecords.length > 0) {
+          await JobRadarDB.putMany('job_states', stateRecords);
+        }
       } catch (e) {}
+      await JobRadarDB.setMeta('migrated_v2', true);
+    }
+
+    async function loadWorkspaceData(wsId) {
+      activeWorkspaceId = wsId || 'default';
+      await JobRadarDB.setMeta(ACTIVE_WS_META_KEY, activeWorkspaceId);
+      workspaceCvsCache = (await JobRadarDB.getByWorkspace('cvs', activeWorkspaceId))
+        .sort((a, b) => (b.is_active ? 1 : 0) - (a.is_active ? 1 : 0) || String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+      const stRows = await JobRadarDB.getByWorkspace('job_states', activeWorkspaceId);
+      workspaceStatesCache = {};
+      stRows.forEach(r => { workspaceStatesCache[r.job_id] = r; });
+      workspaceCustomJobsCache = await JobRadarDB.getByWorkspace('custom_jobs', activeWorkspaceId);
+      activeCustomCv = workspaceCvsCache.find(c => c.is_active) || null;
+      selectedViewerCvId = activeCustomCv ? activeCustomCv.id : (workspaceCvsCache[0] ? workspaceCvsCache[0].id : null);
+      updateWorkspaceHeaderUI();
+      updateCvHeaderButton();
+      rebuildActiveJobs();
+    }
+
+    function rebuildActiveJobs() {
+      const merged = BASE_JOBS.map(j => JSON.parse(JSON.stringify(j)));
+      const seen = new Set(merged.map(j => j.id));
+      workspaceCustomJobsCache.forEach(rec => {
+        if (rec && rec.job_json && !seen.has(rec.job_id)) {
+          merged.push(JSON.parse(JSON.stringify(rec.job_json)));
+          seen.add(rec.job_id);
+        }
+      });
+      indexOriginalSnapshot(merged);
+
+      // Apply workspace-scoped job states & company notes
+      const compNotesByName = {};
+      Object.values(workspaceStatesCache).forEach(st => {
+        if (st && st.company_notes && st.company_name) compNotesByName[st.company_name] = st.company_notes;
+      });
+
+      allJobs = merged.filter(j => {
+        const st = workspaceStatesCache[j.id];
+        return !(st && st.is_purged);
+      });
+
+      allJobs.forEach(j => {
+        const st = workspaceStatesCache[j.id];
+        if (st) {
+          if (st.status) j.status = st.status;
+          if (st.applied_date) j.applied_date = st.applied_date;
+          if (typeof st.notes === 'string') j.notes = st.notes;
+          if (typeof st.company_notes === 'string' && st.company_notes) j.company_notes = st.company_notes;
+        }
+        if (!j.company_notes && compNotesByName[j.company]) {
+          j.company_notes = compNotesByName[j.company];
+        }
+      });
+
+      if (activeCustomCv) {
+        scoreJobsWithCustomCv(activeCustomCv);
+      }
+      recalculateLocalStats();
+      renderJobs();
+    }
+
+    async function persistJobState(jobId, patch) {
+      const prev = workspaceStatesCache[jobId] || {
+        key: `${activeWorkspaceId}::${jobId}`,
+        workspace_id: activeWorkspaceId,
+        job_id: jobId,
+        status: 'new',
+        applied_date: '',
+        notes: '',
+        company_notes: '',
+        company_name: '',
+        is_purged: false
+      };
+      const updated = Object.assign({}, prev, patch, {
+        key: `${activeWorkspaceId}::${jobId}`,
+        workspace_id: activeWorkspaceId,
+        job_id: jobId,
+        updated_at: new Date().toISOString()
+      });
+      workspaceStatesCache[jobId] = updated;
+      await JobRadarDB.put('job_states', updated);
+      if (!IS_STATIC) {
+        fetch(`/api/workspaces/${encodeURIComponent(activeWorkspaceId)}/states`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updated)
+        }).catch(() => {});
+      }
+      return updated;
+    }
+
+    async function openWorkspaceModal(initialTab = 'partition') {
+      updateDbEngineLabels();
+      loadSupabaseConfigToUI();
+      switchWorkspaceModalTab(initialTab);
+      await renderWorkspaceList();
+      document.getElementById('workspaceModal').classList.add('active');
+    }
+
+    function closeWorkspaceModal() {
+      document.getElementById('workspaceModal').classList.remove('active');
+    }
+
+    function switchWorkspaceModalTab(tab) {
+      const isPart = (tab === 'partition');
+      document.getElementById('wsTabBtnPartition').classList.toggle('active', isPart);
+      document.getElementById('wsTabBtnSync').classList.toggle('active', !isPart);
+      document.getElementById('wsPartitionTab').style.display = isPart ? 'flex' : 'none';
+      document.getElementById('wsSyncTab').style.display = !isPart ? 'flex' : 'none';
+    }
+
+    async function renderWorkspaceList() {
+      const listEl = document.getElementById('workspaceList');
+      if (!listEl) return;
+      const allCvs = await JobRadarDB.getAll('cvs');
+      const allStates = await JobRadarDB.getAll('job_states');
+      const allCustom = await JobRadarDB.getAll('custom_jobs');
+      listEl.innerHTML = workspacesCache.map(ws => {
+        const isAct = ws.id === activeWorkspaceId;
+        const cvCnt = allCvs.filter(x => x.workspace_id === ws.id).length;
+        const stCnt = allStates.filter(x => x.workspace_id === ws.id).length;
+        const cjCnt = allCustom.filter(x => x.workspace_id === ws.id).length;
+        return `
+          <div class="ws-card ${isAct ? 'active' : ''}">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:14px;color:#f8fafc;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                ${escapeHtml(ws.display_name || ws.id)}
+                ${isAct ? '<span class="cv-badge-active">✓ Đang chọn</span>' : ''}
+              </div>
+              <div style="font-size:12px;color:#94a3b8;margin-top:2px;">${escapeHtml(ws.role_headline || '')}</div>
+              <div style="font-size:11px;color:#64748b;margin-top:4px;">📄 ${cvCnt} CV · 🌐 ${cjCnt} job quét riêng · 🔖 ${stCnt} trạng thái/note</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${!isAct ? `<button class="btn btn-primary btn-sm" onclick="switchWorkspace('${escapeHtml(ws.id)}')">Chuyển sang</button>` : ''}
+              <button class="btn btn-outline btn-sm" onclick="renameWorkspacePrompt('${escapeHtml(ws.id)}')">Đổi tên</button>
+              ${ws.id !== 'default' ? `<button class="btn btn-outline btn-sm" style="border-color:#ef4444;color:#fca5a5;" onclick="deleteWorkspaceById('${escapeHtml(ws.id)}')">Xóa</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function switchWorkspace(wsId) {
+      await loadWorkspaceData(wsId);
+      await renderWorkspaceList();
+      showToast(`✓ Đã chuyển sang phân vùng "${(workspacesCache.find(w => w.id === wsId) || DEFAULT_WORKSPACE).display_name}"!`);
+    }
+
+    async function createWorkspaceFromForm() {
+      const name = (document.getElementById('newWsName').value || '').trim();
+      const role = (document.getElementById('newWsRole').value || '').trim() || 'Custom Workspace';
+      if (!name) {
+        showToast('Hãy nhập tên phân vùng (VD: Bạn A - Frontend).');
+        return;
+      }
+      const ws = {
+        id: slugifyWsId(name),
+        display_name: name,
+        role_headline: role,
+        keywords: [],
+        skills: [],
+        updated_at: new Date().toISOString()
+      };
+      await JobRadarDB.put('workspaces', ws);
+      if (!IS_STATIC) {
+        fetch('/api/workspaces', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ws) }).catch(() => {});
+      }
+      workspacesCache.push(ws);
+      document.getElementById('newWsName').value = '';
+      document.getElementById('newWsRole').value = '';
+      await loadWorkspaceData(ws.id);
+      await renderWorkspaceList();
+      showToast(`✓ Đã tạo và chuyển sang "${name}"! Bấm "📄 Kho CV" để nhồi CV riêng.`);
+    }
+
+    async function renameWorkspacePrompt(wsId) {
+      const ws = workspacesCache.find(w => w.id === wsId);
+      if (!ws) return;
+      const newName = prompt('Nhập tên mới cho phân vùng:', ws.display_name || '');
+      if (!newName || !newName.trim()) return;
+      ws.display_name = newName.trim();
+      ws.updated_at = new Date().toISOString();
+      await JobRadarDB.put('workspaces', ws);
+      updateWorkspaceHeaderUI();
+      await renderWorkspaceList();
+      showToast(`✓ Đã đổi tên thành "${ws.display_name}".`);
+    }
+
+    async function deleteWorkspaceById(wsId) {
+      if (wsId === 'default') return;
+      const ws = workspacesCache.find(w => w.id === wsId);
+      if (!confirm(`Xóa phân vùng "${ws ? ws.display_name : wsId}" cùng toàn bộ CV, ghi chú và job riêng bên trong?`)) return;
+      await JobRadarDB.clearWorkspace(wsId);
+      await JobRadarDB.delete('workspaces', wsId);
+      if (!IS_STATIC) {
+        fetch(`/api/workspaces/${encodeURIComponent(wsId)}`, { method: 'DELETE' }).catch(() => {});
+      }
+      workspacesCache = workspacesCache.filter(w => w.id !== wsId);
+      if (activeWorkspaceId === wsId) await loadWorkspaceData('default');
+      await renderWorkspaceList();
+      showToast('✓ Đã xóa phân vùng.');
+    }
+
+    async function exportWorkspaceBackup() {
+      const payload = {
+        exported_at: new Date().toISOString(),
+        schema: 'jobradar_v2',
+        workspaces: await JobRadarDB.getAll('workspaces'),
+        cvs: await JobRadarDB.getAll('cvs'),
+        job_states: await JobRadarDB.getAll('job_states'),
+        custom_jobs: await JobRadarDB.getAll('custom_jobs')
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `job_radar_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`✓ Đã xuất backup (${payload.workspaces.length} phân vùng, ${payload.cvs.length} CV).`);
+    }
+
+    async function importWorkspaceBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.workspaces)) await JobRadarDB.putMany('workspaces', data.workspaces);
+        if (Array.isArray(data.cvs)) await JobRadarDB.putMany('cvs', data.cvs);
+        if (Array.isArray(data.job_states)) await JobRadarDB.putMany('job_states', data.job_states);
+        if (Array.isArray(data.custom_jobs)) await JobRadarDB.putMany('custom_jobs', data.custom_jobs);
+        workspacesCache = await JobRadarDB.getAll('workspaces');
+        if (!workspacesCache.some(w => w.id === 'default')) workspacesCache.unshift(DEFAULT_WORKSPACE);
+        await loadWorkspaceData(activeWorkspaceId);
+        await renderWorkspaceList();
+        showToast('✓ Đã khôi phục dữ liệu backup thành công!');
+      } catch (err) {
+        showToast(`⚠ File backup không hợp lệ (${err.message}).`);
+      }
+      event.target.value = '';
+    }
+
+    // ==================== Supabase Free Cloud Sync (Optional RLS REST Client) ====================
+    function getSbConfig() {
+      try { return JSON.parse(localStorage.getItem(SB_CONFIG_STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function getSbSession() {
+      try { return JSON.parse(localStorage.getItem(SB_SESSION_STORAGE_KEY) || 'null'); } catch (e) { return null; }
+    }
+    function setSbLog(msg) {
+      const el = document.getElementById('sbSyncLog');
+      if (el) el.innerText = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    }
+    function loadSupabaseConfigToUI() {
+      const cfg = getSbConfig();
+      const sess = getSbSession();
+      if (document.getElementById('sbUrl')) document.getElementById('sbUrl').value = cfg.url || '';
+      if (document.getElementById('sbAnonKey')) document.getElementById('sbAnonKey').value = cfg.anonKey || '';
+      const st = document.getElementById('sbAuthStatus');
+      if (st) {
+        st.innerText = (sess && sess.user && sess.user.email)
+          ? `✓ Đã đăng nhập: ${sess.user.email}`
+          : 'Chưa kết nối Cloud.';
+        st.style.color = (sess && sess.access_token) ? '#6ee7b7' : '#94a3b8';
+      }
+    }
+    function saveSbConfigFromUI() {
+      const url = (document.getElementById('sbUrl').value || '').trim().replace(/\/+$/, '');
+      const anonKey = (document.getElementById('sbAnonKey').value || '').trim();
+      localStorage.setItem(SB_CONFIG_STORAGE_KEY, JSON.stringify({ url, anonKey }));
+      return { url, anonKey };
+    }
+    async function supabaseSignUp() {
+      const { url, anonKey } = saveSbConfigFromUI();
+      const email = (document.getElementById('sbEmail').value || '').trim();
+      const password = document.getElementById('sbPassword').value || '';
+      if (!url || !anonKey || !email || password.length < 6) {
+        setSbLog('Nhập đủ Project URL, Anon Key, Email và mật khẩu (>= 6 ký tự).');
+        return;
+      }
+      try {
+        const resp = await fetch(`${url}/auth/v1/signup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: anonKey },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.msg || data.error_description || `HTTP ${resp.status}`);
+        if (data.access_token) {
+          localStorage.setItem(SB_SESSION_STORAGE_KEY, JSON.stringify(data));
+          loadSupabaseConfigToUI();
+          setSbLog('✓ Đăng ký & đăng nhập thành công!');
+        } else {
+          setSbLog('✓ Đã gửi email xác nhận (hoặc tắt Confirm email trong Supabase Auth để đăng nhập ngay).');
+        }
+      } catch (e) { setSbLog(`⚠ Lỗi đăng ký: ${e.message}`); }
+    }
+    async function supabaseSignIn() {
+      const { url, anonKey } = saveSbConfigFromUI();
+      const email = (document.getElementById('sbEmail').value || '').trim();
+      const password = document.getElementById('sbPassword').value || '';
+      if (!url || !anonKey || !email || !password) {
+        setSbLog('Nhập đủ Project URL, Anon Key, Email và mật khẩu.');
+        return;
+      }
+      try {
+        const resp = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: anonKey },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.msg || data.error_description || `HTTP ${resp.status}`);
+        localStorage.setItem(SB_SESSION_STORAGE_KEY, JSON.stringify(data));
+        loadSupabaseConfigToUI();
+        setSbLog('✓ Đăng nhập Supabase Cloud thành công!');
+      } catch (e) { setSbLog(`⚠ Lỗi đăng nhập: ${e.message}`); }
+    }
+    function supabaseSignOut() {
+      localStorage.removeItem(SB_SESSION_STORAGE_KEY);
+      loadSupabaseConfigToUI();
+      setSbLog('Đã đăng xuất khỏi Supabase Cloud.');
+    }
+    async function supabaseRest(method, path, body = null, extraHeaders = {}) {
+      const { url, anonKey } = getSbConfig();
+      const sess = getSbSession();
+      if (!url || !anonKey || !sess || !sess.access_token) throw new Error('Chưa đăng nhập Supabase.');
+      const headers = Object.assign({
+        apikey: anonKey,
+        Authorization: `Bearer ${sess.access_token}`,
+        'Content-Type': 'application/json'
+      }, extraHeaders);
+      const resp = await fetch(`${url}/rest/v1/${path}`, {
+        method,
+        headers,
+        body: body !== null ? JSON.stringify(body) : undefined
+      });
+      if (!resp.ok) {
+        const t = await resp.text();
+        throw new Error(`HTTP ${resp.status}: ${t.slice(0, 140)}`);
+      }
+      if (method === 'GET') return await resp.json();
+      return null;
+    }
+    async function supabaseSyncPush() {
+      try {
+        const sess = getSbSession();
+        const uid = sess && sess.user && sess.user.id;
+        if (!uid) throw new Error('Chưa đăng nhập Supabase.');
+        setSbLog('⏳ Đang đẩy toàn bộ phân vùng, CV & trạng thái lên Supabase...');
+        const wsRows = (await JobRadarDB.getAll('workspaces')).map(w => ({
+          user_id: uid, id: w.id, display_name: w.display_name, role_headline: w.role_headline || '',
+          keywords: w.keywords || [], skills: w.skills || [], updated_at: w.updated_at || new Date().toISOString()
+        }));
+        const cvRows = (await JobRadarDB.getAll('cvs')).map(c => ({
+          user_id: uid, id: c.id, workspace_id: c.workspace_id, label: c.label, filename: c.filename || '',
+          raw_text: c.raw_text || c.text || '', extracted_skills: c.extracted_skills || c.skills || [],
+          extracted_keywords: c.extracted_keywords || c.keywords || [], bullets: c.bullets || [],
+          is_active: !!c.is_active, updated_at: c.updated_at || new Date().toISOString()
+        }));
+        const stRows = (await JobRadarDB.getAll('job_states')).map(s => ({
+          user_id: uid, workspace_id: s.workspace_id, job_id: s.job_id, status: s.status || 'new',
+          applied_date: s.applied_date || '', notes: s.notes || '', company_notes: s.company_notes || '',
+          is_purged: !!s.is_purged, updated_at: s.updated_at || new Date().toISOString()
+        }));
+        const cjRows = (await JobRadarDB.getAll('custom_jobs')).map(j => ({
+          user_id: uid, workspace_id: j.workspace_id, job_id: j.job_id, job_json: j.job_json,
+          updated_at: j.updated_at || new Date().toISOString()
+        }));
+        const upsertHdr = { Prefer: 'resolution=merge-duplicates,return=minimal' };
+        if (wsRows.length) await supabaseRest('POST', 'user_workspaces', wsRows, upsertHdr);
+        if (cvRows.length) await supabaseRest('POST', 'user_cvs', cvRows, upsertHdr);
+        if (stRows.length) await supabaseRest('POST', 'user_job_states', stRows, upsertHdr);
+        if (cjRows.length) await supabaseRest('POST', 'user_custom_jobs', cjRows, upsertHdr);
+        setSbLog(`✓ Push xong: ${wsRows.length} phân vùng, ${cvRows.length} CV, ${stRows.length} trạng thái, ${cjRows.length} job riêng.`);
+        showToast('✓ Đã đẩy dữ liệu lên Supabase Cloud!');
+      } catch (e) { setSbLog(`⚠ Lỗi Push: ${e.message}`); }
+    }
+    async function supabaseSyncPull() {
+      try {
+        setSbLog('⏳ Đang kéo dữ liệu từ Supabase Cloud...');
+        const ws = await supabaseRest('GET', 'user_workspaces?select=*');
+        const cvs = await supabaseRest('GET', 'user_cvs?select=*');
+        const sts = await supabaseRest('GET', 'user_job_states?select=*');
+        const cjs = await supabaseRest('GET', 'user_custom_jobs?select=*');
+        if (Array.isArray(ws) && ws.length) await JobRadarDB.putMany('workspaces', ws);
+        if (Array.isArray(cvs) && cvs.length) {
+          await JobRadarDB.putMany('cvs', cvs.map(c => Object.assign({}, c, { text: c.raw_text, skills: c.extracted_skills, keywords: c.extracted_keywords })));
+        }
+        if (Array.isArray(sts) && sts.length) {
+          await JobRadarDB.putMany('job_states', sts.map(s => Object.assign({}, s, { key: `${s.workspace_id}::${s.job_id}` })));
+        }
+        if (Array.isArray(cjs) && cjs.length) {
+          await JobRadarDB.putMany('custom_jobs', cjs.map(j => Object.assign({}, j, { key: `${j.workspace_id}::${j.job_id}` })));
+        }
+        workspacesCache = await JobRadarDB.getAll('workspaces');
+        if (!workspacesCache.some(w => w.id === 'default')) workspacesCache.unshift(DEFAULT_WORKSPACE);
+        await loadWorkspaceData(activeWorkspaceId);
+        await renderWorkspaceList();
+        setSbLog(`✓ Pull xong: ${(ws || []).length} phân vùng, ${(cvs || []).length} CV, ${(sts || []).length} trạng thái, ${(cjs || []).length} job riêng.`);
+        showToast('✓ Đã đồng bộ dữ liệu từ Supabase Cloud!');
+      } catch (e) { setSbLog(`⚠ Lỗi Pull: ${e.message}`); }
+    }
+
+    // Boot IndexedDB + migrate legacy localStorage + hydrate active workspace
+    async function initLocalOverrides() {
+      initStaticModeUI();
+      await JobRadarDB.open();
+      updateDbEngineLabels();
+      await migrateLegacyLocalStorageIfNeeded();
+      workspacesCache = await JobRadarDB.getAll('workspaces');
+      if (!workspacesCache.some(w => w.id === 'default')) {
+        workspacesCache.unshift(DEFAULT_WORKSPACE);
+        await JobRadarDB.put('workspaces', DEFAULT_WORKSPACE);
+      }
+      const savedWsId = await JobRadarDB.getMeta(ACTIVE_WS_META_KEY, 'default');
+      const targetWs = workspacesCache.some(w => w.id === savedWsId) ? savedWsId : 'default';
+      await loadWorkspaceData(targetWs);
     }
 
     function recalculateLocalStats() {
@@ -1870,6 +3458,7 @@
         ).map(f => `<span class="meta-tag flag-tag">⚠️ ${escapeHtml(f)}</span>`).join('');
 
         const isNewBadge = (j.status === 'new' || !j.status) ? `<span class="meta-tag badge-new">✨ NEW</span>` : '';
+        const cvScanBadge = j.is_custom_scan ? `<span class="meta-tag badge-cv-scan">🔎 Quét theo CV</span>` : '';
         const quickBadge = isQuickMoney(j) ? `<span class="meta-tag" style="background:#422006;color:#fde047;border:1px solid #eab308;font-weight:700;">⚡ Quick Money</span>` : '';
         const salaryBadge = j.salary ? `<span class="meta-tag salary-tag">💵 ${j.salary}</span>` : '';
         const levelBadge = (j.level && j.level !== '?') ? `<span class="meta-tag">🏷️ ${j.level}</span>` : '';
@@ -1951,6 +3540,7 @@
                 ${deadLinkBadge}
                 ${ghostBadge}
                 ${isNewBadge}
+                ${cvScanBadge}
                 ${quickBadge}
                 ${foreignBadge}
                 ${modeBadge}
@@ -2023,56 +3613,50 @@
       renderJobs();
     }
 
-    // Update job status via API + local fallback
+    // Update job status (partitioned by activeWorkspaceId in JobRadarDB + Flask API when local)
     async function updateJobStatus(jobId, status) {
       const job = allJobs.find(x => x.id === jobId);
+      let appliedDate = (job && job.applied_date) || '';
       if (job) {
         job.status = status;
         if (status === 'applied') {
-          job.applied_date = new Date().toISOString().substring(0,10);
+          appliedDate = new Date().toISOString().substring(0, 10);
+          job.applied_date = appliedDate;
         }
       }
+      await persistJobState(jobId, { status, applied_date: appliedDate, company_name: (job && job.company) || '' });
 
-      // Try API first
-      try {
-        const resp = await fetch(`/api/jobs/${jobId}/status`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status })
-        });
-        if (resp.ok) {
-          const data = await resp.json();
-          updateStatsUI(data.stats);
-        }
-      } catch (err) {
-        // Fallback to localStorage
+      if (!IS_STATIC) {
         try {
-          const saved = JSON.parse(localStorage.getItem('job_statuses') || '{}');
-          saved[jobId] = { status, applied_date: job.applied_date };
-          localStorage.setItem('job_statuses', JSON.stringify(saved));
-        } catch(e) {}
-        recalculateLocalStats();
+          const resp = await fetch(`/api/jobs/${jobId}/status`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            updateStatsUI(data.stats);
+          }
+        } catch (err) {}
       }
+      recalculateLocalStats();
       renderJobs();
     }
 
-    // Update job notes via API + local fallback
+    // Update job notes (partitioned by activeWorkspaceId in JobRadarDB + Flask API when local)
     async function updateJobNotes(jobId, notes) {
       const job = allJobs.find(x => x.id === jobId);
       if (job) job.notes = notes;
+      await persistJobState(jobId, { notes, company_name: (job && job.company) || '' });
 
-      try {
-        await fetch(`/api/jobs/${jobId}/notes`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ notes })
-        });
-      } catch (err) {
+      if (!IS_STATIC) {
         try {
-          const saved = JSON.parse(localStorage.getItem('job_notes') || '{}');
-          saved[jobId] = notes;
-          localStorage.setItem('job_notes', JSON.stringify(saved));
-        } catch(e) {}
+          await fetch(`/api/jobs/${jobId}/notes`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ notes })
+          });
+        } catch (err) {}
       }
     }
 
@@ -2113,25 +3697,21 @@
     async function checkExpiredLinks() {
       if (IS_STATIC) {
         const cutoffMs = Date.now() - 4 * 24 * 60 * 60 * 1000;
-        const storedStatuses = JSON.parse(localStorage.getItem('job_statuses') || '{}');
         let marked = 0;
-        allJobs.forEach(j => {
-          if ((j.status || 'new') === 'expired') return;
+        for (const j of allJobs) {
+          if ((j.status || 'new') === 'expired') continue;
           const seenStr = String(j.last_seen || '').replace(' ', 'T');
           const seenMs = seenStr ? Date.parse(seenStr) : NaN;
           if (!Number.isNaN(seenMs) && seenMs < cutoffMs) {
             j.status = 'expired';
-            storedStatuses[j.id] = { status: 'expired', applied_date: j.applied_date || '' };
+            await persistJobState(j.id, { status: 'expired', company_name: j.company || '' });
             marked++;
           }
-        });
-        try {
-          localStorage.setItem('job_statuses', JSON.stringify(storedStatuses));
-        } catch (e) {}
+        }
         recalculateLocalStats();
         renderJobs();
         showToast(marked > 0
-          ? `✓ Đã đánh dấu ${marked} job quá 4 ngày chưa thấy lại là Hết hạn!`
+          ? `✓ Đã đánh dấu ${marked} job quá 4 ngày chưa thấy lại là Hết hạn trong phân vùng này!`
           : '✓ Tất cả job đang hiển thị đều mới (cập nhật trong 4 ngày gần nhất).');
         return;
       }
@@ -2173,19 +3753,18 @@
           showToast('✓ Hiện không có tin hết hạn nào cần dọn.');
           return;
         }
-        if (!confirm(`Ẩn vĩnh viễn ${expiredIds.length} tin đã hết hạn khỏi trình duyệt này?\n\n(Chỉ ảnh hưởng trình duyệt hiện tại via localStorage; dữ liệu gốc trên GitHub không bị xóa.)`)) {
+        const wsName = (workspacesCache.find(w => w.id === activeWorkspaceId) || DEFAULT_WORKSPACE).display_name;
+        if (!confirm(`Ẩn vĩnh viễn ${expiredIds.length} tin đã hết hạn khỏi phân vùng "${wsName}"?\n\n(Chỉ ảnh hưởng phân vùng này trong JobRadarDB; dữ liệu gốc trên GitHub không bị xóa.)`)) {
           return;
         }
-        try {
-          const prev = JSON.parse(localStorage.getItem('purged_job_ids') || '[]');
-          const merged = Array.from(new Set([...prev, ...expiredIds]));
-          localStorage.setItem('purged_job_ids', JSON.stringify(merged));
-        } catch (e) {}
+        for (const id of expiredIds) {
+          await persistJobState(id, { is_purged: true });
+        }
         const expSet = new Set(expiredIds);
         allJobs = allJobs.filter(j => !expSet.has(j.id));
         recalculateLocalStats();
         renderJobs();
-        showToast(`✓ Đã dọn sạch ${expiredIds.length} tin hết hạn khỏi màn hình!`);
+        showToast(`✓ Đã dọn sạch ${expiredIds.length} tin hết hạn khỏi phân vùng "${wsName}"!`);
         return;
       }
       if (!confirm("Bạn có chắc chắn muốn dọn sạch các tin đã hết hạn khỏi Database?\n\n• Toàn bộ mô tả và dữ liệu tin hết hạn sẽ được xóa vĩnh viễn khỏi máy để giải phóng dung lượng.\n• Hệ thống lưu lại mã băm (Tombstone) để không bao giờ bị cào trùng lại.")) {
@@ -2422,35 +4001,32 @@
     async function saveCompanyNotes() {
       if (!activeDoctorJob) return;
       const notes = document.getElementById('modalCompanyNotes').value;
+      const targetCompany = activeDoctorJob.company;
       activeDoctorJob.company_notes = notes;
 
-      // Sync across all jobs with identical company name
-      allJobs.forEach(j => {
-        if (j.company === activeDoctorJob.company) {
+      // Sync across all jobs with identical company name in current workspace
+      for (const j of allJobs) {
+        if (j.company === targetCompany) {
           j.company_notes = notes;
+          await persistJobState(j.id, { company_notes: notes, company_name: targetCompany });
         }
-      });
+      }
       renderJobs();
 
-      try {
-        const resp = await fetch(`/api/jobs/${activeDoctorJob.id}/company_notes`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ company_notes: notes })
-        });
-        if (resp.ok) {
-          showToast('✓ Đã lưu ghi chú công ty!');
-        } else {
-          showToast('Lỗi lưu ghi chú');
-        }
-      } catch (err) {
+      if (!IS_STATIC) {
         try {
-          const saved = JSON.parse(localStorage.getItem('company_notes') || '{}');
-          saved[activeDoctorJob.company] = notes;
-          localStorage.setItem('company_notes', JSON.stringify(saved));
-          showToast('✓ Đã lưu ghi chú (Offline)!');
-        } catch(e) {}
+          const resp = await fetch(`/api/jobs/${activeDoctorJob.id}/company_notes`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ company_notes: notes })
+          });
+          if (resp.ok) {
+            showToast('✓ Đã lưu ghi chú công ty!');
+            return;
+          }
+        } catch (err) {}
       }
+      showToast('✓ Đã lưu ghi chú công ty vào phân vùng hiện tại!');
     }
 
     function closeDoctorModal() {
@@ -2519,6 +4095,7 @@
       if (e.key === 'Escape') {
         closeDoctorModal();
         closeCvUploadModal();
+        closeWorkspaceModal();
       }
     });
     document.getElementById('doctorModal').addEventListener('click', e => {
@@ -2527,10 +4104,12 @@
     document.getElementById('cvUploadModal').addEventListener('click', e => {
       if (e.target === document.getElementById('cvUploadModal')) closeCvUploadModal();
     });
+    document.getElementById('workspaceModal').addEventListener('click', e => {
+      if (e.target === document.getElementById('workspaceModal')) closeWorkspaceModal();
+    });
 
     // Run on startup
     initLocalOverrides();
-    renderJobs();
   </script>
 </body>
 </html>

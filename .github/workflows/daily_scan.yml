@@ -5,6 +5,11 @@ on:
     # 01:00 UTC = 08:00 AM Vietnam (UTC+7)
     - cron: '0 1 * * *'
   workflow_dispatch:
+    inputs:
+      custom_keywords:
+        description: "Optional comma-separated keywords (e.g. Frontend React, Backend NodeJS)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -37,6 +42,8 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run daily job scanner (no local Docker)
+        env:
+          CUSTOM_KEYWORDS: ${{ github.event.inputs.custom_keywords || '' }}
         run: python main.py
 
       - name: Build static dashboard

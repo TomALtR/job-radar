@@ -1,9 +1,11 @@
 """Main orchestrator for the daily QA job scanner."""
 from __future__ import annotations
 
+import argparse
 import csv
 import logging
 import os
+import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -121,15 +123,48 @@ def export_csv(jobs: list[Job], output_path: Path) -> None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Daily Job Scanner")
+    parser.add_argument("--keywords", default="", help="Optional comma-separated custom search keywords")
+    parser.add_argument("--workspace", default="shared", help="Target workspace_id to tag discovered jobs")
+    args, _ = parser.parse_known_args()
+
+    raw_kw_str = (args.keywords or os.environ.get("CUSTOM_KEYWORDS", "") or "").strip()
+    custom_keywords: list[str] = []
+    if raw_kw_str:
+        seen_kw: set[str] = set()
+        for part in raw_kw_str.split(","):
+            kw = part.strip()
+            if kw and kw.lower() not in seen_kw:
+                seen_kw.add(kw.lower())
+                custom_keywords.append(kw)
+            if len(custom_keywords) >= 8:
+                break
+
     logger = setup_logger()
     start_time = time.time()
     logger.info("==================================================")
     logger.info("Starting Daily Job Scanner...")
+    if custom_keywords:
+        logger.info("Custom CV keywords: %s (workspace=%s)", custom_keywords, args.workspace)
     logger.info("==================================================")
 
     # 1. Load Configurations
     config = load_yaml(ROOT / "config.yaml")
     profile = load_yaml(ROOT / "profile.yaml")
+
+    if custom_keywords:
+        stop_words = {"and", "for", "the", "with", "from", "into", "senior", "junior", "mid", "lead", "staff"}
+        must_match = list(profile.get("title_must_match_any", []) or [])
+        must_lower = {str(x).lower() for x in must_match}
+        for kw in custom_keywords:
+            if kw.lower() not in must_lower:
+                must_match.append(kw.lower())
+                must_lower.add(kw.lower())
+            for tok in re.split(r"[^a-zA-Z0-9+#]+", kw.lower()):
+                if len(tok) >= 3 and tok not in stop_words and tok not in must_lower:
+                    must_match.append(tok)
+                    must_lower.add(tok)
+        profile["title_must_match_any"] = must_match
 
     http_cfg = config.get("http", {})
     http = Http(
@@ -146,6 +181,28 @@ def main() -> int:
 
     # 2. Collect from all enabled sources
     sources_cfg = config.get("sources", {})
+    if custom_keywords:
+        def _merge_list(cfg_obj: dict, field: str, items: list[str]) -> None:
+            existing = list(cfg_obj.get(field, []) or [])
+            seen_l = {str(x).lower() for x in existing}
+            for it in items:
+                if it.lower() not in seen_l:
+                    existing.insert(0, it)
+                    seen_l.add(it.lower())
+            cfg_obj[field] = existing
+
+        for src_name, field in (
+            ("jobspy", "keywords"),
+            ("itviec_direct", "keywords"),
+            ("vietnamworks_direct", "keywords"),
+            ("topdev_direct", "keywords"),
+            ("facebook", "keywords"),
+            ("himalayas", "queries"),
+            ("jobicy", "tags"),
+            ("freelancer", "queries"),
+        ):
+            if src_name in sources_cfg and isinstance(sources_cfg[src_name], dict):
+                _merge_list(sources_cfg[src_name], field, custom_keywords)
     all_raw_jobs: list[Job] = []
     health_data: list[dict[str, Any]] = []
 
@@ -251,7 +308,7 @@ def main() -> int:
         except Exception:
             setattr(j, "cv_advice", {})
 
-    store.save(final_jobs, cv_doctor=cv_doc)
+    store.save(final_jobs, cv_doctor=cv_doc, workspace_id=args.workspace or "shared")
     stale_marked = store.mark_stale_jobs_as_expired(days_unseen=7)
     if stale_marked > 0:
         logger.info("[EXPIRED] Marked %d delisted/stale jobs as expired", stale_marked)

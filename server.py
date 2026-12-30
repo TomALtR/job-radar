@@ -298,6 +298,158 @@ def get_scan_status():
     return jsonify({"is_scanning": is_scanning})
 
 
+# -------------------- Multi-Workspace, CV Library & State APIs --------------------
+
+@app.route("/api/workspaces", methods=["GET"])
+def api_list_workspaces():
+    store = get_store()
+    ws = store.list_workspaces()
+    store.close()
+    return jsonify({"workspaces": ws})
+
+
+@app.route("/api/workspaces", methods=["POST"])
+def api_upsert_workspace():
+    data = request.get_json() or {}
+    ws_id = (data.get("id") or "").strip()
+    display_name = (data.get("display_name") or ws_id).strip()
+    if not ws_id or not display_name:
+        return jsonify({"error": "Missing workspace id or display_name"}), 400
+    store = get_store()
+    ws = store.upsert_workspace(
+        ws_id=ws_id,
+        display_name=display_name,
+        role_headline=(data.get("role_headline") or "").strip(),
+        keywords=data.get("keywords") or [],
+        skills=data.get("skills") or [],
+    )
+    store.close()
+    return jsonify({"status": "ok", "workspace": ws})
+
+
+@app.route("/api/workspaces/<wid>", methods=["DELETE"])
+def api_delete_workspace(wid: str):
+    if wid == "default":
+        return jsonify({"error": "Cannot delete default workspace"}), 400
+    store = get_store()
+    ok = store.delete_workspace(wid)
+    store.close()
+    if not ok:
+        return jsonify({"error": "Workspace not found"}), 404
+    return jsonify({"status": "ok", "deleted": wid})
+
+
+@app.route("/api/workspaces/<wid>/cvs", methods=["GET"])
+def api_list_cvs(wid: str):
+    store = get_store()
+    cvs = store.list_cvs(wid)
+    store.close()
+    return jsonify({"workspace_id": wid, "cvs": cvs})
+
+
+@app.route("/api/workspaces/<wid>/cvs", methods=["POST"])
+def api_save_cv(wid: str):
+    data = request.get_json() or {}
+    raw_text = (data.get("raw_text") or data.get("text") or "").strip()
+    if not raw_text:
+        return jsonify({"error": "Missing CV text"}), 400
+    cv_id = (data.get("id") or f"cv_{int(datetime.now().timestamp() * 1000)}").strip()
+    label = (data.get("label") or "Custom CV").strip()
+    store = get_store()
+    cv = store.save_cv(
+        cv_id=cv_id,
+        workspace_id=wid,
+        label=label,
+        raw_text=raw_text,
+        filename=(data.get("filename") or "").strip(),
+        extracted_skills=data.get("extracted_skills") or data.get("skills") or [],
+        extracted_keywords=data.get("extracted_keywords") or data.get("keywords") or [],
+        bullets=data.get("bullets") or [],
+        is_active=bool(data.get("is_active", True)),
+    )
+    store.close()
+    return jsonify({"status": "ok", "cv": cv})
+
+
+@app.route("/api/workspaces/<wid>/cvs/<cv_id>/activate", methods=["POST"])
+def api_activate_cv(wid: str, cv_id: str):
+    target_id = None if cv_id == "none" else cv_id
+    store = get_store()
+    ok = store.set_active_cv(wid, target_id)
+    store.close()
+    if not ok:
+        return jsonify({"error": "CV not found"}), 404
+    return jsonify({"status": "ok", "active_cv_id": target_id})
+
+
+@app.route("/api/workspaces/<wid>/cvs/<cv_id>", methods=["DELETE"])
+def api_delete_cv(wid: str, cv_id: str):
+    store = get_store()
+    ok = store.delete_cv(wid, cv_id)
+    store.close()
+    if not ok:
+        return jsonify({"error": "CV not found"}), 404
+    return jsonify({"status": "ok", "deleted": cv_id})
+
+
+@app.route("/api/workspaces/<wid>/states", methods=["GET"])
+def api_get_workspace_states(wid: str):
+    store = get_store()
+    states = store.get_workspace_states(wid)
+    store.close()
+    return jsonify({"workspace_id": wid, "states": states})
+
+
+@app.route("/api/workspaces/<wid>/states", methods=["POST"])
+def api_upsert_workspace_state(wid: str):
+    data = request.get_json() or {}
+    job_id = (data.get("job_id") or "").strip()
+    if not job_id:
+        return jsonify({"error": "Missing job_id"}), 400
+    store = get_store()
+    st = store.upsert_job_state(
+        workspace_id=wid,
+        job_id=job_id,
+        status=data.get("status"),
+        applied_date=data.get("applied_date"),
+        notes=data.get("notes"),
+        company_notes=data.get("company_notes"),
+        is_purged=data.get("is_purged"),
+    )
+    store.close()
+    return jsonify({"status": "ok", "state": st})
+
+
+@app.route("/api/workspaces/<wid>/rescan", methods=["POST"])
+def api_rescan_workspace(wid: str):
+    global is_scanning
+    if is_scanning:
+        return jsonify({"status": "already_running"}), 429
+    data = request.get_json() or {}
+    raw_kws = data.get("keywords") or []
+    if isinstance(raw_kws, str):
+        keywords = [k.strip() for k in raw_kws.split(",") if k.strip()][:8]
+    else:
+        keywords = [str(k).strip() for k in raw_kws if str(k).strip()][:8]
+
+    def _worker():
+        global is_scanning
+        is_scanning = True
+        try:
+            cmd = [sys.executable, str(ROOT / "main.py"), "--workspace", wid]
+            if keywords:
+                cmd.extend(["--keywords", ",".join(keywords)])
+            subprocess.run(cmd, cwd=str(ROOT), check=True)
+        except Exception as e:
+            logging.error("Workspace rescan failed (%s): %s", wid, e)
+        finally:
+            is_scanning = False
+
+    t = threading.Thread(target=_worker, daemon=True)
+    t.start()
+    return jsonify({"status": "started", "workspace_id": wid, "keywords": keywords})
+
+
 @app.route("/reports/<path:filename>")
 def serve_report(filename):
     return send_from_directory(ROOT / "reports", filename)
