@@ -27,6 +27,7 @@ def main() -> int:
 
     store = Store(ROOT / "data" / "jobs.db")
     store.mark_stale_jobs_as_expired(days_unseen=4)
+    purged = store.purge_expired_jobs()
     stats = store.get_stats()
     jobs = store.get_all_jobs(limit=500)
 
@@ -94,7 +95,7 @@ def main() -> int:
 
     active_count = sum(1 for j in jobs if j.get("status") not in ("expired", "skipped", "ghosted"))
     print(f"[OK] Built static site: {out_file}")
-    print(f"     Size: {out_file.stat().st_size:,} bytes | Total jobs: {len(jobs)} | Active: {active_count}")
+    print(f"     Size: {out_file.stat().st_size:,} bytes | Total jobs: {len(jobs)} | Active: {active_count} | Purged expired: {purged}")
     return 0
 
 

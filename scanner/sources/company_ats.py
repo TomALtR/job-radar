@@ -24,6 +24,7 @@ DEFAULT_GREENHOUSE_BOARDS = [
     "okta", "bitwarden", "proton", "mongodb", "cockroachlabs", "saucelabs",
     "stripe", "vercel", "netlify", "wise", "adyen", "coinbase",
     "figma", "airtable", "discord", "roblox", "epicgames", "riotgames",
+    "grafanalabs", "mozilla", "sourcegraph91",
 ]
 
 DEFAULT_ASHBY_BOARDS = [
@@ -73,6 +74,9 @@ DISPLAY_NAMES = {
     "perplexity": "Perplexity AI",
     "notion": "Notion",
     "snyk": "Snyk",
+    "grafanalabs": "Grafana Labs",
+    "mozilla": "Mozilla",
+    "sourcegraph91": "Sourcegraph",
 }
 
 VN_LOC_RE = re.compile(r"\b(vietnam|viet nam|ho chi minh|hcm|saigon)\b", re.I)
