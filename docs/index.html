@@ -564,7 +564,14 @@
     }
     .modal-close:hover { color: #fff; }
 
+    /* Header & tabs must never shrink when the body is taller than the modal (mobile clipped-tabs bug) */
+    .modal-header,
+    .modal-tabs {
+      flex-shrink: 0;
+    }
     .modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
       padding: 24px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
@@ -1794,6 +1801,7 @@
     let workspaceCvsCache = [];
     let workspaceStatesCache = {};
     let workspaceCustomJobsCache = [];
+    let legacyCompanyNotesCache = {};
     let selectedViewerCvId = null;
     let activeCustomCv = null;
     let currentStatusFilter = 'all';
@@ -2828,9 +2836,13 @@
           job_json: job,
           updated_at: new Date().toISOString()
         }));
-        const merged = [...records, ...workspaceCustomJobsCache].slice(0, MAX_CUSTOM_JOBS_PER_WS);
-        // Clear old overflow if needed and put newest
+        const combined = [...records, ...workspaceCustomJobsCache];
+        const merged = combined.slice(0, MAX_CUSTOM_JOBS_PER_WS);
+        const overflow = combined.slice(MAX_CUSTOM_JOBS_PER_WS);
         await JobRadarDB.putMany('custom_jobs', merged);
+        for (const old of overflow) {
+          await JobRadarDB.delete('custom_jobs', old.key);
+        }
         workspaceCustomJobsCache = merged;
       }
 
@@ -2917,6 +2929,9 @@
       workspaceStatesCache = {};
       stRows.forEach(r => { workspaceStatesCache[r.job_id] = r; });
       workspaceCustomJobsCache = await JobRadarDB.getByWorkspace('custom_jobs', activeWorkspaceId);
+      legacyCompanyNotesCache = (activeWorkspaceId === 'default')
+        ? (await JobRadarDB.getMeta('company_notes_default', {})) || {}
+        : {};
       activeCustomCv = workspaceCvsCache.find(c => c.is_active) || null;
       selectedViewerCvId = activeCustomCv ? activeCustomCv.id : (workspaceCvsCache[0] ? workspaceCvsCache[0].id : null);
       updateWorkspaceHeaderUI();
@@ -2936,7 +2951,7 @@
       indexOriginalSnapshot(merged);
 
       // Apply workspace-scoped job states & company notes
-      const compNotesByName = {};
+      const compNotesByName = Object.assign({}, legacyCompanyNotesCache || {});
       Object.values(workspaceStatesCache).forEach(st => {
         if (st && st.company_notes && st.company_name) compNotesByName[st.company_name] = st.company_notes;
       });
@@ -3446,9 +3461,9 @@
 
       grid.innerHTML = filtered.map(j => {
         const scoreClass = j.match_pct >= 75 ? 'score-high' : (j.match_pct >= 50 ? 'score-mid' : 'score-low');
-        const matchedChips = (j.matched_skills || []).slice(0, 6).map(s => `<span class="chip chip-have">✓ ${s}</span>`).join('');
-        const gapChips = (j.gaps || []).slice(0, 4).map(g => `<span class="chip chip-gap">+ ${g}</span>`).join('');
-        const domainChips = (j.domains || []).map(d => `<span class="chip chip-domain">🏢 ${d}</span>`).join('');
+        const matchedChips = (j.matched_skills || []).slice(0, 6).map(s => `<span class="chip chip-have">✓ ${escapeHtml(s)}</span>`).join('');
+        const gapChips = (j.gaps || []).slice(0, 4).map(g => `<span class="chip chip-gap">+ ${escapeHtml(g)}</span>`).join('');
+        const domainChips = (j.domains || []).map(d => `<span class="chip chip-domain">🏢 ${escapeHtml(d)}</span>`).join('');
         const intel = j.company_intel || {};
         const repBadgeText = intel.reputation_badge || '';
         const flagsChips = (j.flags || []).filter(f =>
@@ -3460,8 +3475,8 @@
         const isNewBadge = (j.status === 'new' || !j.status) ? `<span class="meta-tag badge-new">✨ NEW</span>` : '';
         const cvScanBadge = j.is_custom_scan ? `<span class="meta-tag badge-cv-scan">🔎 Quét theo CV</span>` : '';
         const quickBadge = isQuickMoney(j) ? `<span class="meta-tag" style="background:#422006;color:#fde047;border:1px solid #eab308;font-weight:700;">⚡ Quick Money</span>` : '';
-        const salaryBadge = j.salary ? `<span class="meta-tag salary-tag">💵 ${j.salary}</span>` : '';
-        const levelBadge = (j.level && j.level !== '?') ? `<span class="meta-tag">🏷️ ${j.level}</span>` : '';
+        const salaryBadge = j.salary ? `<span class="meta-tag salary-tag">💵 ${escapeHtml(j.salary)}</span>` : '';
+        const levelBadge = (j.level && j.level !== '?') ? `<span class="meta-tag">🏷️ ${escapeHtml(j.level)}</span>` : '';
 
         // Work Mode Badge
         let modeBadge = '';
@@ -3591,13 +3606,13 @@
 
             <div class="card-footer">
               <div class="sources-list">
-                <span>via ${(j.source || 'web')}</span>
+                <span>via ${escapeHtml(j.source || 'web')}</span>
                 ${j.first_seen ? ` · <span>${j.first_seen.substring(0,10)}</span>` : ''}
               </div>
               <div class="card-actions">
                 <button class="doctor-btn" onclick="openDoctorModal('${j.id}', 'company')" style="background:#0f172a;border-color:#38bdf8;color:#38bdf8;">🏢 Soi Cty</button>
                 <button class="doctor-btn" onclick="openDoctorModal('${j.id}', 'cv')">🩺 CV Fix</button>
-                <a href="${j.url}" target="_blank" class="apply-btn">Apply ↗</a>
+                <a href="${escapeHtml(safeHttpUrl(j.url))}" target="_blank" rel="noopener noreferrer" class="apply-btn">Apply ↗</a>
               </div>
             </div>
           </div>
@@ -4078,6 +4093,11 @@
       t.innerText = msg;
       t.style.display = 'block';
       setTimeout(() => { t.style.display = 'none'; }, 2500);
+    }
+
+    function safeHttpUrl(u) {
+      const s = String(u || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '#';
     }
 
     function escapeHtml(str) {

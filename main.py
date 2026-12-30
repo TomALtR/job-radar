@@ -153,7 +153,12 @@ def main() -> int:
     profile = load_yaml(ROOT / "profile.yaml")
 
     if custom_keywords:
-        stop_words = {"and", "for", "the", "with", "from", "into", "senior", "junior", "mid", "lead", "staff"}
+        # Generic role words would let almost any title through the filter, so only keep distinctive tokens
+        stop_words = {
+            "and", "for", "the", "with", "from", "into", "senior", "junior", "mid", "lead", "staff",
+            "engineer", "engineering", "developer", "development", "specialist", "manager",
+            "analyst", "executive", "officer", "associate", "intern", "remote", "software",
+        }
         must_match = list(profile.get("title_must_match_any", []) or [])
         must_lower = {str(x).lower() for x in must_match}
         for kw in custom_keywords:
